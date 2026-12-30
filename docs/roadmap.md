@@ -133,46 +133,52 @@ Androlin/
 
 ### Tahap 0 — Persiapan Proyek dan Validasi Teknis
 
-- [ ] Buat repositori Androlin dan dokumentasi dasar.
-- [ ] Tentukan versi minimum Android yang akan didukung.
+- [x] Buat repositori Androlin dan dokumentasi dasar.
+- [x] Tentukan versi minimum Android yang akan didukung. (Android 8.0 / API 26)
 - [ ] Siapkan Android Studio, Gradle, Kotlin, dan Jetpack Compose.
-- [ ] Siapkan toolchain Rust dan target Android NDK.
-- [ ] Atur filter ABI native Android untuk `arm64-v8a` dan `armeabi-v7a`.
-- [ ] Atur target Rust untuk Android: `aarch64-linux-android` dan `armv7-linux-androideabi`.
+- [x] Siapkan toolchain Rust dan target Android NDK.
+- [x] Atur filter ABI native Android untuk `arm64-v8a` dan `armeabi-v7a`.
+- [x] Atur target Rust untuk Android: `aarch64-linux-android` dan `armv7-linux-androideabi`.
 - [ ] Periksa ketersediaan ABI 32-bit pada setiap perangkat Android target dan catat perangkat yang tidak mendukung aplikasi 32-bit.
 - [ ] Bangun dan jalankan aplikasi Android sederhana.
-- [ ] Bangun pustaka Rust sederhana untuk Android.
+- [x] Bangun pustaka Rust sederhana untuk Android.
 - [ ] Uji pemanggilan JNI dari Kotlin ke Rust pada perangkat fisik.
 - [ ] Catat petunjuk pembangunan dan batasan perangkat yang sudah diketahui.
 
 **Target hasil:** lingkungan pengembangan Android dan Rust yang dapat disiapkan ulang secara konsisten.
 
+**Status:** sebagian. APK dibangun lewat GitHub Actions; uji perangkat fisik dan catatan batasan perangkat belum selesai.
+
 ### Tahap 1 — Antarmuka Desktop
 
-- [ ] Buat titik masuk peluncur dan layar desktop.
-- [ ] Buat tata letak ruang kerja desktop.
-- [ ] Buat fitur pemilihan wallpaper.
-- [ ] Buat dock dan bilah tugas.
-- [ ] Buat laci aplikasi.
-- [ ] Jalankan aplikasi Android yang terpasang melalui intent dan API paket Android.
-- [ ] Tambahkan layar pengaturan dasar.
-- [ ] Simpan preferensi antarmuka pengguna.
+- [x] Buat titik masuk peluncur dan layar desktop.
+- [x] Buat tata letak ruang kerja desktop.
+- [x] Buat fitur pemilihan wallpaper.
+- [x] Buat dock dan bilah tugas.
+- [x] Buat laci aplikasi.
+- [x] Jalankan aplikasi Android yang terpasang melalui intent dan API paket Android.
+- [x] Tambahkan layar pengaturan dasar.
+- [x] Simpan preferensi antarmuka pengguna.
 - [ ] Tangani rotasi layar, berbagai resolusi, dan area aman sistem.
 
 **Target hasil:** peluncur Android bergaya desktop yang berfungsi.
 
+**Status:** kode selesai dan build berhasil; belum divalidasi di perangkat fisik.
+
 ### Tahap 2 — Integrasi Inti Rust
 
-- [ ] Buat workspace Rust dan crate inti.
-- [ ] Implementasikan model status `desktop-core`.
-- [ ] Implementasikan penghubung JNI Kotlin/Rust.
-- [ ] Tentukan tipe permintaan dan respons yang konsisten.
-- [ ] Tambahkan pencatatan log terstruktur dan penanganan kesalahan.
-- [ ] Integrasikan SQLite melalui `storage-engine`.
-- [ ] Implementasikan pemantauan sumber daya dasar.
-- [ ] Tambahkan proses inisialisasi dan penghentian yang aman terhadap siklus hidup aplikasi.
+- [x] Buat workspace Rust dan crate inti.
+- [x] Implementasikan model status `desktop-core`.
+- [x] Implementasikan penghubung JNI Kotlin/Rust.
+- [x] Tentukan tipe permintaan dan respons yang konsisten.
+- [x] Tambahkan pencatatan log terstruktur dan penanganan kesalahan.
+- [x] Integrasikan SQLite melalui `storage-engine`.
+- [x] Implementasikan pemantauan sumber daya dasar.
+- [x] Tambahkan proses inisialisasi dan penghentian yang aman terhadap siklus hidup aplikasi.
 
 **Target hasil:** antarmuka desktop menggunakan layanan inti yang ditangani Rust.
+
+**Status:** kode selesai, tes Rust dan build berhasil; belum divalidasi di perangkat fisik.
 
 ### Tahap 3 — Fondasi Runtime Linux
 
@@ -359,14 +365,14 @@ Nomor versi merupakan target perencanaan dan dapat berubah setelah proses implem
 ## 11. Status Proyek Saat Ini
 
 **Nama proyek:** Androlin  
-**Tahap:** Perencanaan  
+**Tahap:** Tahap 0–2 diimplementasikan, menunggu validasi di perangkat (31 Desember 2026)  
 **Arsitektur:** Aplikasi/peluncur Android yang berfokus pada Linux  
 **Model hak akses:** Tanpa root  
 **Distribusi Linux:** Ubuntu 26.04 LTS (Resolute Raccoon)  
 **ABI native Android:** `arm64-v8a` dan `armeabi-v7a`  
 **Arsitektur rootfs Ubuntu:** `arm64` dan `armhf`, dikelola secara terpisah  
 **Runtime:** PRoot  
-**Prioritas pengembangan pertama:** Tahap 0 — Persiapan Proyek dan Validasi Teknis  
+**Prioritas berikutnya:** validasi perangkat untuk Tahap 0–2, lalu Tahap 3 — Fondasi Runtime Linux  
 **Fokus MVP:** Antarmuka Desktop + Inti Rust + Runtime Ubuntu 26.04 LTS + Terminal
 
 ---

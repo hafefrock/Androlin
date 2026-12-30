@@ -1,10 +1,10 @@
-# Androlin (Tahap 0)
+# Androlin (0.2.0)
 
-Aplikasi Compose yang memanggil inti Rust lewat JNI dan menampilkan ABI perangkat.
+Desktop/peluncur Compose dengan inti Rust (status, SQLite, sumber daya). Progres: `docs/roadmap.md`.
 
 ## Build lewat GitHub Actions
 1. Buka tab Actions, pilih `build`, tunggu selesai.
 2. Unduh artefak `androlin-debug`, ekstrak, pasang APK di ponsel.
 
 ## Belum divalidasi
-Build Android, NDK, dan uji di perangkat fisik.
+Uji di perangkat fisik.
