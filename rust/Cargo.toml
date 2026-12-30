@@ -1,0 +1,3 @@
+[workspace]
+members = ["android-bridge"]
+resolver = "2"
