@@ -12,8 +12,8 @@ android {
         applicationId = "id.androlin.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.3.0-dev"
+        versionCode = 4
+        versionName = "0.3.0"
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
     buildFeatures { compose = true }
@@ -22,7 +22,19 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
+    packaging {
+        jniLibs {
+            // PRoot harus berupa berkas nyata di disk agar bisa dieksekusi.
+            useLegacyPackaging = true
+            keepDebugSymbols += "**/libproot*.so"
+        }
+    }
 }
+
+val fetchProot by tasks.registering(Exec::class) {
+    commandLine("python3", "$rootDir/../scripts/fetch_proot.py", "$projectDir/src/main/jniLibs")
+}
+tasks.named("preBuild") { dependsOn(fetchProot) }
 
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))

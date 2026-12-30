@@ -1,5 +1,6 @@
 use desktop_core::DesktopState;
 use ipc_protocol::Request;
+use runtime_manager::shell::{self, Config, Session};
 use serde_json::{json, Value};
 use storage_engine::Store;
 
@@ -8,6 +9,7 @@ const STATE_KEY: &str = "desktop";
 pub struct Core {
     store: Store,
     state: DesktopState,
+    shell: Option<Session>,
 }
 
 impl Core {
@@ -20,7 +22,18 @@ impl Core {
             }),
             None => DesktopState::default(),
         };
-        Ok(Self { store, state })
+        Ok(Self { store, state, shell: None })
+    }
+
+    fn shell_status(&mut self) -> Value {
+        let (running, exit, output) = match self.shell.as_mut() {
+            Some(s) => {
+                let exit = s.exit_code();
+                (exit.is_none(), exit, s.output())
+            }
+            None => (false, None, String::new()),
+        };
+        json!({ "ok": true, "shell": { "running": running, "exit": exit, "output": output } })
     }
 
     pub fn handle(&mut self, request: &str) -> Result<Value, String> {
@@ -34,6 +47,28 @@ impl Core {
             Request::Resources => {
                 let usage = resource_monitor::current().map_err(|e| e.to_string())?;
                 return Ok(json!({ "ok": true, "resources": usage }));
+            }
+            Request::ShellStart { script, native_dir, rootfs, tmp_dir } => {
+                if self.shell.as_mut().is_some_and(|s| s.exit_code().is_none()) {
+                    return Err("masih ada perintah yang berjalan".into());
+                }
+                let config = Config {
+                    native_dir: native_dir.into(),
+                    rootfs: rootfs.into(),
+                    tmp_dir: tmp_dir.into(),
+                };
+                shell::prepare(&config).map_err(|e| e.to_string())?;
+                let session = Session::start(shell::command(&config, &script))
+                    .map_err(|e| format!("PRoot gagal dijalankan: {e}"))?;
+                self.shell = Some(session);
+                return Ok(self.shell_status());
+            }
+            Request::ShellStatus => return Ok(self.shell_status()),
+            Request::ShellStop => {
+                if let Some(s) = self.shell.as_mut() {
+                    s.stop();
+                }
+                return Ok(self.shell_status());
             }
         }
         if next != self.state {

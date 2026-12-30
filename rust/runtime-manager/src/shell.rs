@@ -1,0 +1,147 @@
+//! Menjalankan satu perintah Bash di dalam rootfs lewat PRoot.
+use std::io::Read;
+use std::path::PathBuf;
+use std::process::{Child, Command, Stdio};
+use std::sync::{Arc, Mutex};
+
+const MAX_OUTPUT: usize = 64 * 1024;
+
+pub struct Config {
+    /// Folder pustaka native aplikasi, berisi libproot.so.
+    pub native_dir: PathBuf,
+    pub rootfs: PathBuf,
+    pub tmp_dir: PathBuf,
+}
+
+pub fn command(config: &Config, script: &str) -> Command {
+    let lib = |name: &str| config.native_dir.join(name);
+    let mut c = Command::new(lib("libproot.so"));
+    c.env("LD_LIBRARY_PATH", &config.native_dir)
+        .env("PROOT_LOADER", lib("libproot-loader.so"))
+        .env("PROOT_TMP_DIR", &config.tmp_dir);
+    if lib("libproot-loader32.so").exists() {
+        c.env("PROOT_LOADER_32", lib("libproot-loader32.so"));
+    }
+    c.args(["--kill-on-exit", "--link2symlink", "-0", "-r"])
+        .arg(&config.rootfs)
+        .args(["-b", "/dev", "-b", "/proc", "-b", "/sys", "-w", "/root"])
+        // `env -i` mencegah variabel Android bocor ke Ubuntu.
+        .args([
+            "/usr/bin/env",
+            "-i",
+            "HOME=/root",
+            "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+            "TERM=dumb",
+            "LANG=C.UTF-8",
+            "/bin/bash",
+            "-lc",
+            script,
+        ]);
+    c
+}
+
+/// Ubuntu Base tidak membawa konfigurasi DNS.
+pub fn prepare(config: &Config) -> std::io::Result<()> {
+    std::fs::create_dir_all(&config.tmp_dir)?;
+    let resolv = config.rootfs.join("etc/resolv.conf");
+    let usable = std::fs::symlink_metadata(&resolv).is_ok_and(|m| m.is_file() && m.len() > 0);
+    if !usable {
+        let _ = std::fs::remove_file(&resolv);
+        std::fs::write(&resolv, "nameserver 8.8.8.8\nnameserver 1.1.1.1\n")?;
+    }
+    Ok(())
+}
+
+pub struct Session {
+    child: Child,
+    output: Arc<Mutex<Vec<u8>>>,
+}
+
+fn collect(mut from: impl Read + Send + 'static, into: Arc<Mutex<Vec<u8>>>) {
+    std::thread::spawn(move || {
+        let mut buffer = [0; 4096];
+        while let Ok(n @ 1..) = from.read(&mut buffer) {
+            let mut out = into.lock().unwrap_or_else(|e| e.into_inner());
+            out.extend_from_slice(&buffer[..n]);
+            let excess = out.len().saturating_sub(MAX_OUTPUT);
+            out.drain(..excess);
+        }
+    });
+}
+
+impl Session {
+    pub fn start(mut command: Command) -> std::io::Result<Self> {
+        let mut child = command
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()?;
+        let output = Arc::new(Mutex::new(Vec::new()));
+        if let Some(out) = child.stdout.take() {
+            collect(out, output.clone());
+        }
+        if let Some(err) = child.stderr.take() {
+            collect(err, output.clone());
+        }
+        Ok(Self { child, output })
+    }
+
+    /// `None` berarti masih berjalan; -1 berarti dihentikan sinyal.
+    pub fn exit_code(&mut self) -> Option<i32> {
+        match self.child.try_wait() {
+            Ok(status) => status.map(|s| s.code().unwrap_or(-1)),
+            Err(_) => Some(-1),
+        }
+    }
+
+    pub fn output(&self) -> String {
+        String::from_utf8_lossy(&self.output.lock().unwrap_or_else(|e| e.into_inner())).into_owned()
+    }
+
+    pub fn stop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
+impl Drop for Session {
+    fn drop(&mut self) {
+        self.stop();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::{Duration, Instant};
+
+    fn sh(script: &str) -> Session {
+        let mut c = Command::new("/bin/sh");
+        c.args(["-c", script]);
+        Session::start(c).unwrap()
+    }
+
+    fn wait_for(mut done: impl FnMut() -> bool) {
+        let start = Instant::now();
+        while !done() {
+            assert!(start.elapsed() < Duration::from_secs(5));
+            std::thread::sleep(Duration::from_millis(10));
+        }
+    }
+
+    #[test]
+    fn keluaran_dan_kode_keluar() {
+        let mut s = sh("echo halo; echo galat >&2; exit 3");
+        wait_for(|| s.exit_code().is_some() && s.output().len() >= 11);
+        assert_eq!(s.exit_code(), Some(3));
+        assert!(s.output().contains("halo") && s.output().contains("galat"));
+    }
+
+    #[test]
+    fn bisa_dihentikan() {
+        let mut s = sh("exec sleep 30");
+        assert_eq!(s.exit_code(), None);
+        s.stop();
+        assert!(s.exit_code().is_some());
+    }
+}

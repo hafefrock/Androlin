@@ -84,6 +84,7 @@ fun Desktop(core: CoreClient, coreInfo: String, resumeCount: Int) {
                     )
                     Panel.DRAWER -> Drawer(apps, pinned, open, togglePin)
                     Panel.SETTINGS -> SettingsPanel(
+                        core = core,
                         coreInfo = coreInfo,
                         resources = core.resources(),
                         onPickWallpaper = { picker.launch(arrayOf("image/*")) },
@@ -141,7 +142,7 @@ private fun Drawer(
 }
 
 @Composable
-private fun SettingsPanel(coreInfo: String, resources: String, onPickWallpaper: () -> Unit, onResetWallpaper: () -> Unit) {
+private fun SettingsPanel(core: CoreClient, coreInfo: String, resources: String, onPickWallpaper: () -> Unit, onResetWallpaper: () -> Unit) {
     val context = LocalContext.current
     Surface(Modifier.fillMaxSize(), color = Color(0xEE111111)) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -156,6 +157,7 @@ private fun SettingsPanel(coreInfo: String, resources: String, onPickWallpaper: 
                 Text(if (installed) "Ubuntu ${RootfsInstaller.arch} terpasang" else "Pasang Ubuntu ${RootfsInstaller.arch}")
             }
             RootfsInstaller.status?.let { Text(it) }
+            if (installed) ShellCard(core)
             Text(coreInfo)
             Text(resources)
             Text("ABI perangkat: ${Build.SUPPORTED_ABIS.joinToString()}")

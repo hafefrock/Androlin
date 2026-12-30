@@ -23,7 +23,7 @@ object RootfsInstaller {
     var busy by mutableStateOf(false)
         private set
 
-    private fun target(context: Context) = File(context.filesDir, "linux/ubuntu/26.04/$arch")
+    fun target(context: Context) = File(context.filesDir, "linux/ubuntu/26.04/$arch")
 
     fun isInstalled(context: Context) = target(context).isDirectory
 

@@ -6,6 +6,8 @@ use std::io;
 use std::path::{Component, Path};
 use tar::{Archive, EntryType};
 
+pub mod shell;
+
 type Result<T> = std::result::Result<T, String>;
 
 fn text<E: std::fmt::Display>(e: E) -> String {

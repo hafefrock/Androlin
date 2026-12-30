@@ -11,6 +11,8 @@ data class DesktopState(
     val wallpaper: String? = null,
 )
 
+data class ShellStatus(val running: Boolean = false, val exit: Int? = null, val output: String = "")
+
 /** Akses bertipe ke inti Rust. Kegagalan dicatat dan tidak menjatuhkan aplikasi. */
 class CoreClient(context: Context) {
     var state = DesktopState()
@@ -36,6 +38,17 @@ class CoreClient(context: Context) {
         val usage = call { NativeBridge.request(JSONObject().put("type", "resources").toString()) }
             ?.optJSONObject("resources") ?: return "Sumber daya tidak tersedia"
         return "Memori: ${usage.optLong("rss_kb") / 1024} MB, thread: ${usage.optLong("threads")}"
+    }
+
+    fun shell(type: String, fill: JSONObject.() -> Unit = {}): ShellStatus {
+        val request = JSONObject().put("type", type).apply(fill)
+        val shell = call { NativeBridge.request(request.toString()) }?.optJSONObject("shell")
+            ?: return ShellStatus(output = error.orEmpty())
+        return ShellStatus(
+            running = shell.getBoolean("running"),
+            exit = if (shell.isNull("exit")) null else shell.getInt("exit"),
+            output = shell.getString("output"),
+        )
     }
 
     private fun send(type: String, fill: JSONObject.() -> Unit = {}): DesktopState {

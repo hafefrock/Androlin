@@ -9,4 +9,12 @@ pub enum Request {
     RecordLaunch { key: String },
     SetWallpaper { uri: Option<String> },
     Resources,
+    ShellStart {
+        script: String,
+        native_dir: String,
+        rootfs: String,
+        tmp_dir: String,
+    },
+    ShellStatus,
+    ShellStop,
 }
