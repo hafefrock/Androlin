@@ -37,36 +37,33 @@ import kotlinx.coroutines.withContext
 private enum class Panel { NONE, DRAWER, SETTINGS }
 
 @Composable
-fun Desktop(prefs: Prefs, coreInfo: String, resumeCount: Int) {
+fun Desktop(core: CoreClient, coreInfo: String, resumeCount: Int) {
     val context = LocalContext.current
     var panel by rememberSaveable { mutableStateOf(Panel.NONE) }
-    var pinned by remember { mutableStateOf(prefs.pinned) }
-    var wallpaperUri by remember { mutableStateOf(prefs.wallpaper) }
-    var recent by rememberSaveable { mutableStateOf(listOf<String>()) }
+    var state by remember { mutableStateOf(core.state) }
+    val pinned = state.pinned.toSet()
 
     val apps by produceState(emptyList<AppEntry>(), resumeCount) {
         value = withContext(Dispatchers.IO) { loadApps(context) }
     }
-    val wallpaper by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, wallpaperUri) {
-        value = withContext(Dispatchers.IO) { wallpaperUri?.let { loadWallpaper(context, it) } }
+    val wallpaper by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, state.wallpaper) {
+        value = withContext(Dispatchers.IO) { state.wallpaper?.let { loadWallpaper(context, it) } }
     }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             keepReadAccess(context, uri)
-            prefs.wallpaper = uri.toString()
-            wallpaperUri = uri.toString()
+            state = core.setWallpaper(uri.toString())
         }
     }
 
     val open: (AppEntry) -> Unit = { app ->
         if (launchApp(context, app)) {
-            recent = (listOf(app.key) + recent.filter { it != app.key }).take(4)
+            state = core.recordLaunch(app.key)
             panel = Panel.NONE
         }
     }
     val togglePin: (AppEntry) -> Unit = { app ->
-        pinned = if (app.key in pinned) pinned - app.key else pinned + app.key
-        prefs.pinned = pinned
+        state = core.togglePin(app.key)
     }
 
     // Sebagai peluncur, tombol kembali hanya menutup panel.
@@ -80,24 +77,22 @@ fun Desktop(prefs: Prefs, coreInfo: String, resumeCount: Int) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when (panel) {
                     Panel.NONE -> Text(
-                        "Androlin\n$coreInfo",
+                        listOfNotNull("Androlin", coreInfo, core.error).joinToString("\n"),
                         Modifier.padding(16.dp),
                         color = Color.White,
                     )
                     Panel.DRAWER -> Drawer(apps, pinned, open, togglePin)
                     Panel.SETTINGS -> SettingsPanel(
                         coreInfo = coreInfo,
+                        resources = core.resources(),
                         onPickWallpaper = { picker.launch(arrayOf("image/*")) },
-                        onResetWallpaper = {
-                            prefs.wallpaper = null
-                            wallpaperUri = null
-                        },
+                        onResetWallpaper = { state = core.setWallpaper(null) },
                     )
                 }
             }
             Taskbar(
                 pinned = apps.filter { it.key in pinned },
-                recent = recent.filter { it !in pinned }.mapNotNull { key -> apps.find { it.key == key } },
+                recent = state.recent.filter { it !in pinned }.mapNotNull { key -> apps.find { it.key == key } },
                 onDrawer = { panel = if (panel == Panel.DRAWER) Panel.NONE else Panel.DRAWER },
                 onSettings = { panel = if (panel == Panel.SETTINGS) Panel.NONE else Panel.SETTINGS },
                 onOpen = open,
@@ -145,7 +140,7 @@ private fun Drawer(
 }
 
 @Composable
-private fun SettingsPanel(coreInfo: String, onPickWallpaper: () -> Unit, onResetWallpaper: () -> Unit) {
+private fun SettingsPanel(coreInfo: String, resources: String, onPickWallpaper: () -> Unit, onResetWallpaper: () -> Unit) {
     val context = LocalContext.current
     Surface(Modifier.fillMaxSize(), color = Color(0xEE111111)) {
         Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -156,6 +151,7 @@ private fun SettingsPanel(coreInfo: String, onPickWallpaper: () -> Unit, onReset
                 runCatching { context.startActivity(Intent(Settings.ACTION_HOME_SETTINGS)) }
             }) { Text("Jadikan peluncur utama") }
             Text(coreInfo)
+            Text(resources)
             Text("ABI perangkat: ${Build.SUPPORTED_ABIS.joinToString()}")
             Text("ABI 32-bit: ${if (Build.SUPPORTED_32_BIT_ABIS.isEmpty()) "tidak ada" else "ada"}")
         }

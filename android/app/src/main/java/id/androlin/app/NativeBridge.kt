@@ -3,4 +3,7 @@ package id.androlin.app
 object NativeBridge {
     init { System.loadLibrary("androlin") }
     external fun coreInfo(): String
+    external fun init(databasePath: String): String
+    external fun request(json: String): String
+    external fun shutdown()
 }

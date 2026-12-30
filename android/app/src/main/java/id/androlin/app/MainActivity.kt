@@ -13,12 +13,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val prefs = Prefs(this)
+        val core = CoreClient(applicationContext)
         val info = runCatching { NativeBridge.coreInfo() }
             .getOrElse { "Gagal memuat inti Rust: ${it.message}" }
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
-                Desktop(prefs, info, resumeCount.intValue)
+                Desktop(core, info, resumeCount.intValue)
             }
         }
     }
@@ -26,5 +26,11 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         resumeCount.intValue++
+    }
+
+    override fun onDestroy() {
+        // Data sudah tersimpan setiap ada perubahan; di sini hanya menutup basis data.
+        if (isFinishing) runCatching { NativeBridge.shutdown() }
+        super.onDestroy()
     }
 }
