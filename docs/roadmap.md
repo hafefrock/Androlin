@@ -55,7 +55,7 @@ Hal-hal tersebut dapat diteliti pada tahap berikutnya jika perangkat dan platfor
 | Lingkungan pengguna Linux | Ubuntu 26.04 LTS ARM64 + ARMHF | Rootfs terpisah untuk setiap arsitektur |
 | Runtime | PRoot | Menjalankan lingkungan pengguna tanpa root |
 | Basis data lokal | SQLite | Menyimpan metadata dan pengaturan |
-| Sistem pembangunan | Gradle + Cargo + Android NDK | Membangun aplikasi Android dan Rust |
+| Sistem pembangunan | Gradle + Cargo + Android NDK (GitHub Actions) | Membangun aplikasi Android dan Rust |
 | Protokol bersama | JSON/Serde atau pesan IPC yang ditentukan | Komunikasi terstruktur |
 
 Gunakan JNI untuk operasi kendali yang tidak terlalu sering. Hindari pemanggilan JNI berulang dalam jumlah besar. Gunakan mekanisme IPC yang sesuai untuk komunikasi dengan proses di dalam runtime Linux.
@@ -135,7 +135,7 @@ Androlin/
 
 - [x] Buat repositori Androlin dan dokumentasi dasar.
 - [x] Tentukan versi minimum Android yang akan didukung. (Android 8.0 / API 26)
-- [ ] Siapkan Android Studio, Gradle, Kotlin, dan Jetpack Compose.
+- [x] Siapkan Gradle, Kotlin, dan Jetpack Compose; APK dibangun lewat GitHub Actions (tanpa Android Studio).
 - [x] Siapkan toolchain Rust dan target Android NDK.
 - [x] Atur filter ABI native Android untuk `arm64-v8a` dan `armeabi-v7a`.
 - [x] Atur target Rust untuk Android: `aarch64-linux-android` dan `armv7-linux-androideabi`.
@@ -184,12 +184,12 @@ Androlin/
 
 - [ ] Tentukan strategi pemasangan dan pembaruan rootfs.
 - [ ] Siapkan dua root filesystem Ubuntu 26.04 LTS yang terpisah: ARM64 (`arm64`) dan ARM32 hard-float (`armhf`).
-- [ ] Verifikasi berkas hasil unduhan dan sumber paket.
+- [x] Verifikasi berkas hasil unduhan dan sumber paket (SHA-256 dari server resmi lewat HTTPS; tanda tangan GPG belum diperiksa).
 - [ ] Bangun dan validasi rootfs `arm64` secara terpisah.
 - [ ] Bangun dan validasi rootfs `armhf` secara terpisah.
 - [ ] Uji apakah kernel perangkat dapat menjalankan lingkungan pengguna Linux ARM64 atau ARMHF yang dipilih. Jangan menyimpulkannya hanya dari ABI APK Android.
 - [ ] Pisahkan indeks paket, pustaka, dan konfigurasi runtime berdasarkan arsitektur.
-- [ ] Simpan rootfs di penyimpanan privat aplikasi.
+- [x] Simpan rootfs di penyimpanan privat aplikasi.
 - [ ] Implementasikan proses penyiapan awal saat aplikasi pertama kali dijalankan.
 - [ ] Integrasikan PRoot dan validasi kompatibilitas Android yang diperlukan.
 - [ ] Implementasikan fungsi untuk memulai, menghentikan, dan memeriksa status runtime.
@@ -198,6 +198,8 @@ Androlin/
 - [ ] Dokumentasikan kebutuhan penyimpanan, izin, dan sumber daya.
 
 **Target hasil:** lingkungan pengguna Ubuntu 26.04 LTS ARM64 dan ARMHF masing-masing dapat dijalankan tanpa root pada perangkat uji yang kompatibel.
+
+**Status:** berlangsung. Unduh, verifikasi, dan ekstraksi rootfs sudah dibuat (belum diuji di perangkat); PRoot dan shell belum.
 
 ### Tahap 4 — Pengelolaan Terminal dan Proses
 
@@ -365,7 +367,7 @@ Nomor versi merupakan target perencanaan dan dapat berubah setelah proses implem
 ## 11. Status Proyek Saat Ini
 
 **Nama proyek:** Androlin  
-**Tahap:** Tahap 0–2 diimplementasikan, menunggu validasi di perangkat (31 Desember 2026)  
+**Tahap:** Tahap 0–2 diimplementasikan, Tahap 3 berlangsung, menunggu validasi di perangkat (31 Desember 2026)  
 **Arsitektur:** Aplikasi/peluncur Android yang berfokus pada Linux  
 **Model hak akses:** Tanpa root  
 **Distribusi Linux:** Ubuntu 26.04 LTS (Resolute Raccoon)  
