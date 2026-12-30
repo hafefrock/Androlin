@@ -140,14 +140,14 @@ Androlin/
 - [x] Atur filter ABI native Android untuk `arm64-v8a` dan `armeabi-v7a`.
 - [x] Atur target Rust untuk Android: `aarch64-linux-android` dan `armv7-linux-androideabi`.
 - [ ] Periksa ketersediaan ABI 32-bit pada setiap perangkat Android target dan catat perangkat yang tidak mendukung aplikasi 32-bit.
-- [ ] Bangun dan jalankan aplikasi Android sederhana.
+- [x] Bangun dan jalankan aplikasi Android sederhana.
 - [x] Bangun pustaka Rust sederhana untuk Android.
-- [ ] Uji pemanggilan JNI dari Kotlin ke Rust pada perangkat fisik.
+- [x] Uji pemanggilan JNI dari Kotlin ke Rust pada perangkat fisik.
 - [ ] Catat petunjuk pembangunan dan batasan perangkat yang sudah diketahui.
 
 **Target hasil:** lingkungan pengembangan Android dan Rust yang dapat disiapkan ulang secara konsisten.
 
-**Status:** sebagian. APK dibangun lewat GitHub Actions; uji perangkat fisik dan catatan batasan perangkat belum selesai.
+**Status:** sebagian. APK dibangun lewat GitHub Actions dan JNI berjalan di perangkat fisik; pemeriksaan ABI 32-bit dan catatan batasan perangkat belum selesai.
 
 ### Tahap 1 — Antarmuka Desktop
 
@@ -187,19 +187,19 @@ Androlin/
 - [x] Verifikasi berkas hasil unduhan dan sumber paket (SHA-256 dari server resmi lewat HTTPS; tanda tangan GPG belum diperiksa).
 - [ ] Bangun dan validasi rootfs `arm64` secara terpisah.
 - [ ] Bangun dan validasi rootfs `armhf` secara terpisah.
-- [ ] Uji apakah kernel perangkat dapat menjalankan lingkungan pengguna Linux ARM64 atau ARMHF yang dipilih. Jangan menyimpulkannya hanya dari ABI APK Android.
+- [x] Uji apakah kernel perangkat dapat menjalankan lingkungan pengguna Linux ARM64 atau ARMHF yang dipilih. Jangan menyimpulkannya hanya dari ABI APK Android.
 - [ ] Pisahkan indeks paket, pustaka, dan konfigurasi runtime berdasarkan arsitektur.
 - [x] Simpan rootfs di penyimpanan privat aplikasi.
 - [ ] Implementasikan proses penyiapan awal saat aplikasi pertama kali dijalankan.
-- [ ] Integrasikan PRoot dan validasi kompatibilitas Android yang diperlukan.
-- [ ] Implementasikan fungsi untuk memulai, menghentikan, dan memeriksa status runtime.
-- [ ] Jalankan proses shell dasar.
-- [ ] Tangani log runtime dan kegagalan saat memulai.
+- [x] Integrasikan PRoot dan validasi kompatibilitas Android yang diperlukan.
+- [x] Implementasikan fungsi untuk memulai, menghentikan, dan memeriksa status runtime.
+- [x] Jalankan proses shell dasar.
+- [x] Tangani log runtime dan kegagalan saat memulai.
 - [ ] Dokumentasikan kebutuhan penyimpanan, izin, dan sumber daya.
 
 **Target hasil:** lingkungan pengguna Ubuntu 26.04 LTS ARM64 dan ARMHF masing-masing dapat dijalankan tanpa root pada perangkat uji yang kompatibel.
 
-**Status:** berlangsung. Unduh, verifikasi, dan ekstraksi rootfs sudah dibuat (belum diuji di perangkat); PRoot dan shell belum.
+**Status:** berlangsung. Rootfs, PRoot, dan perintah Bash sekali jalan terbukti berjalan di satu perangkat fisik (31 Desember 2026). Arsitektur lain, pembaruan rootfs, penyiapan awal, dan dokumentasi kebutuhan belum selesai.
 
 ### Tahap 4 — Pengelolaan Terminal dan Proses
 
@@ -334,7 +334,7 @@ Target Rust tersebut digunakan untuk membangun pustaka native Android. Target in
 
 MVP dianggap selesai jika seluruh kriteria berikut terpenuhi:
 
-- [ ] Androlin dapat dipasang dan dijalankan pada perangkat Android tanpa root yang didukung.
+- [x] Androlin dapat dipasang dan dijalankan pada perangkat Android tanpa root yang didukung.
 - [ ] Pustaka native Android dibangun untuk `arm64-v8a` dan `armeabi-v7a`, disertai deteksi kemampuan runtime/perangkat.
 - [ ] Antarmuka desktop tampil dan menangani navigasi dasar.
 - [ ] Aplikasi Android yang terpasang dapat dijalankan melalui Android API yang didukung.
@@ -367,14 +367,14 @@ Nomor versi merupakan target perencanaan dan dapat berubah setelah proses implem
 ## 11. Status Proyek Saat Ini
 
 **Nama proyek:** Androlin  
-**Tahap:** Tahap 0–2 diimplementasikan, Tahap 3 berlangsung, menunggu validasi di perangkat (31 Desember 2026)  
+**Tahap:** Tahap 3 berlangsung; shell PRoot sudah berjalan di perangkat (31 Desember 2026)  
 **Arsitektur:** Aplikasi/peluncur Android yang berfokus pada Linux  
 **Model hak akses:** Tanpa root  
 **Distribusi Linux:** Ubuntu 26.04 LTS (Resolute Raccoon)  
 **ABI native Android:** `arm64-v8a` dan `armeabi-v7a`  
 **Arsitektur rootfs Ubuntu:** `arm64` dan `armhf`, dikelola secara terpisah  
 **Runtime:** PRoot  
-**Prioritas berikutnya:** validasi perangkat untuk Tahap 0–2, lalu Tahap 3 — Fondasi Runtime Linux  
+**Prioritas berikutnya:** selesaikan sisa Tahap 3 dan validasi fitur Tahap 1–2 di perangkat  
 **Fokus MVP:** Antarmuka Desktop + Inti Rust + Runtime Ubuntu 26.04 LTS + Terminal
 
 ---
