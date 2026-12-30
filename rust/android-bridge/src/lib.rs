@@ -98,3 +98,25 @@ pub extern "system" fn Java_id_androlin_app_NativeBridge_shutdown<'l>(
 ) {
     lock().take();
 }
+
+/// Lama berjalan: panggil dari thread latar belakang. Tidak memakai kunci `CORE`.
+#[no_mangle]
+pub extern "system" fn Java_id_androlin_app_NativeBridge_installRootfs<'l>(
+    mut env: JNIEnv<'l>,
+    _class: JClass<'l>,
+    archive: JString<'l>,
+    sums: JString<'l>,
+    name: JString<'l>,
+    dest: JString<'l>,
+) -> jstring {
+    let mut read = |s: &JString| env.get_string(s).map(String::from).map_err(|e| e.to_string());
+    let result = (|| {
+        let (archive, sums, name, dest) = (read(&archive)?, read(&sums)?, read(&name)?, read(&dest)?);
+        runtime_manager::install(Path::new(&archive), &sums, &name, Path::new(&dest))
+    })();
+    let text = match result {
+        Ok(()) => r#"{"ok":true}"#.to_owned(),
+        Err(e) => error_json(&e),
+    };
+    reply(&mut env, text)
+}

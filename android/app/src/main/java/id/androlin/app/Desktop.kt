@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -143,13 +144,18 @@ private fun Drawer(
 private fun SettingsPanel(coreInfo: String, resources: String, onPickWallpaper: () -> Unit, onResetWallpaper: () -> Unit) {
     val context = LocalContext.current
     Surface(Modifier.fillMaxSize(), color = Color(0xEE111111)) {
-        Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Pengaturan", style = MaterialTheme.typography.headlineSmall)
             Button(onPickWallpaper) { Text("Pilih wallpaper") }
             OutlinedButton(onResetWallpaper) { Text("Wallpaper bawaan") }
             OutlinedButton({
                 runCatching { context.startActivity(Intent(Settings.ACTION_HOME_SETTINGS)) }
             }) { Text("Jadikan peluncur utama") }
+            val installed = !RootfsInstaller.busy && RootfsInstaller.isInstalled(context)
+            Button({ RootfsInstaller.install(context) }, enabled = !RootfsInstaller.busy && !installed) {
+                Text(if (installed) "Ubuntu ${RootfsInstaller.arch} terpasang" else "Pasang Ubuntu ${RootfsInstaller.arch}")
+            }
+            RootfsInstaller.status?.let { Text(it) }
             Text(coreInfo)
             Text(resources)
             Text("ABI perangkat: ${Build.SUPPORTED_ABIS.joinToString()}")

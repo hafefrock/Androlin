@@ -1,0 +1,9 @@
+[package]
+name = "runtime-manager"
+version = "0.3.0"
+edition = "2021"
+
+[dependencies]
+flate2 = "1"
+sha2 = "0.10"
+tar = "0.4"
