@@ -38,9 +38,9 @@ Catatan: kunci debug dari GitHub Actions berbeda tiap build. Jika pemasangan dit
 ## Tahap 2 — Inti Rust
 | No | Langkah | Hasil yang diharapkan | Hasil |
 |---|---|---|---|
-| 2.1 | Sematkan aplikasi, pilih wallpaper, paksa berhenti, buka lagi | Keduanya tetap ada | |
-| 2.2 | Buka ⚙ | Memori (MB) dan jumlah thread tampil | |
-| 2.3 | Pasang aplikasi Android baru, kembali ke Androlin | Muncul di daftar aplikasi | |
+| 2.1 | Sematkan aplikasi, pilih wallpaper, paksa berhenti, buka lagi | Keduanya tetap ada | Lolos |
+| 2.2 | Buka ⚙ | Memori (MB) dan jumlah thread tampil | Lolos |
+| 2.3 | Pasang aplikasi Android baru, kembali ke Androlin | Muncul di daftar aplikasi | Lolos |
 
 ## Tahap 3 — Runtime Linux
 | No | Langkah | Hasil yang diharapkan | Hasil |
