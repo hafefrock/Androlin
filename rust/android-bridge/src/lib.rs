@@ -4,6 +4,7 @@ use crate::core::Core;
 use jni::objects::{JClass, JString};
 use jni::sys::jstring;
 use jni::JNIEnv;
+use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::Path;
 use std::sync::{Mutex, MutexGuard};
 use storage_engine::Store;
@@ -81,7 +82,11 @@ pub extern "system" fn Java_id_androlin_app_NativeBridge_request<'l>(
         .get_string(&request)
         .map_err(|e| e.to_string())
         .and_then(|r| match lock().as_mut() {
-            Some(core) => core.handle(&String::from(r)),
+            Some(core) => {
+                let request = String::from(r);
+                catch_unwind(AssertUnwindSafe(|| core.handle(&request)))
+                    .unwrap_or_else(|_| Err("kesalahan internal di inti".to_owned()))
+            }
             None => Err("inti belum diinisialisasi".to_owned()),
         });
     let text = match result {

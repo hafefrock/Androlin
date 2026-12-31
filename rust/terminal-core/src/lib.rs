@@ -5,6 +5,7 @@ use std::io::{self, Read, Write};
 use std::os::fd::{AsRawFd, FromRawFd};
 use std::os::unix::process::CommandExt;
 use std::process::{Child, Command, Stdio};
+use std::sync::mpsc::{sync_channel, SyncSender};
 use std::sync::{Arc, Mutex, MutexGuard};
 
 const SCROLLBACK: usize = 2000;
@@ -30,6 +31,7 @@ pub struct Snapshot {
 
 pub struct Terminal {
     master: File,
+    input: SyncSender<Vec<u8>>,
     child: Child,
     screen: Arc<Mutex<Screen>>,
 }
@@ -103,11 +105,23 @@ impl Terminal {
                 s.version += 1;
             }
         });
-        Ok(Self { master, child, screen })
+        // Thread penulis: program yang tidak membaca masukan tidak boleh membekukan pemanggil.
+        let (input, queue) = sync_channel::<Vec<u8>>(256);
+        let mut writer = master.try_clone()?;
+        std::thread::spawn(move || {
+            for data in queue {
+                if writer.write_all(&data).is_err() {
+                    break;
+                }
+            }
+        });
+        Ok(Self { master, input, child, screen })
     }
 
     pub fn write(&mut self, data: &[u8]) -> io::Result<()> {
-        self.master.write_all(data)
+        self.input
+            .try_send(data.to_vec())
+            .map_err(|_| io::Error::other("terminal tidak menerima masukan"))
     }
 
     pub fn resize(&mut self, rows: u16, cols: u16) -> io::Result<()> {
@@ -220,6 +234,15 @@ mod tests {
         t.write(b"abc\r").unwrap();
         shows(&mut t, "dapat-abc");
         shows(&mut t, "12 50");
+    }
+
+    #[test]
+    fn tulisan_besar_tidak_memblokir() {
+        let mut t = sh("stty raw; echo siap; exec sleep 30");
+        shows(&mut t, "siap");
+        let start = Instant::now();
+        t.write(&vec![b'x'; 1 << 20]).unwrap();
+        assert!(start.elapsed() < Duration::from_secs(1));
     }
 
     #[test]

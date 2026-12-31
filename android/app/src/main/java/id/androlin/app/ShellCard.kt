@@ -23,7 +23,7 @@ fun ShellCard(core: CoreClient) {
     var script by rememberSaveable { mutableStateOf("uname -a; head -n 3 /etc/os-release; whoami") }
     var status by remember { mutableStateOf(core.shell("shell_status")) }
 
-    LaunchedEffect(status.running) {
+    WhileVisible(status.running) {
         while (status.running) {
             delay(500)
             status = core.shell("shell_status")

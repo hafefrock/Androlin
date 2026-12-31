@@ -1,6 +1,6 @@
 //! Menjalankan satu perintah Bash di dalam rootfs lewat PRoot.
 use std::io::Read;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::{Arc, Mutex};
 
@@ -59,18 +59,31 @@ pub fn prepare(config: &Config) -> std::io::Result<()> {
     }
     std::fs::create_dir_all(&config.tmp_dir)?;
     std::fs::create_dir_all(&config.shared_dir)?;
-    let resolv = config.rootfs.join("etc/resolv.conf");
-    let usable = std::fs::symlink_metadata(&resolv).is_ok_and(|m| m.is_file() && m.len() > 0);
-    if !usable {
-        let _ = std::fs::remove_file(&resolv);
-        std::fs::write(&resolv, "nameserver 8.8.8.8\nnameserver 1.1.1.1\n")?;
-    }
+    let root = config.rootfs.canonicalize()?;
     // PRoot tidak bisa berganti pengguna sungguhan, jadi apt tidak memakai sandbox `_apt`.
-    let apt = config.rootfs.join("etc/apt/apt.conf.d");
-    if apt.is_dir() {
-        std::fs::write(apt.join("99androlin"), "APT::Sandbox::User \"root\";\n")?;
+    write_inside(&root, "etc/apt/apt.conf.d/99androlin", "APT::Sandbox::User \"root\";\n", true)?;
+    write_inside(&root, "etc/resolv.conf", "nameserver 8.8.8.8\nnameserver 1.1.1.1\n", false)
+}
+
+/// Menulis berkas hanya jika foldernya benar-benar berada di dalam rootfs.
+fn write_inside(root: &Path, path: &str, content: &str, replace: bool) -> std::io::Result<()> {
+    let target = root.join(path);
+    let (Some(parent), Some(name)) = (target.parent(), target.file_name()) else {
+        return Ok(());
+    };
+    let Ok(parent) = parent.canonicalize() else {
+        return Ok(());
+    };
+    if !parent.starts_with(root) {
+        return Ok(());
     }
-    Ok(())
+    let target = parent.join(name);
+    let usable = std::fs::symlink_metadata(&target).is_ok_and(|m| m.is_file() && m.len() > 0);
+    if usable && !replace {
+        return Ok(());
+    }
+    let _ = std::fs::remove_file(&target);
+    std::fs::write(target, content)
 }
 
 pub struct Session {
@@ -170,6 +183,26 @@ mod tests {
         assert!(prepare(&config).unwrap_err().to_string().contains("PRoot"));
         let c = command(&config, None);
         assert!(c.get_args().any(|a| a == "/data/shared:/root/shared"));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn tidak_menulis_menembus_symlink() {
+        let d = std::env::temp_dir().join(format!("sh-link-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(d.join("root/etc")).unwrap();
+        std::fs::create_dir_all(d.join("luar")).unwrap();
+        std::fs::write(d.join("luar/data"), "asli").unwrap();
+        std::os::unix::fs::symlink(d.join("luar/data"), d.join("root/etc/resolv.conf")).unwrap();
+        std::os::unix::fs::symlink(d.join("luar"), d.join("root/etc/apt")).unwrap();
+        std::fs::create_dir_all(d.join("luar/apt.conf.d")).unwrap();
+        let root = d.join("root").canonicalize().unwrap();
+        write_inside(&root, "etc/resolv.conf", "baru", false).unwrap();
+        write_inside(&root, "etc/apt/apt.conf.d/99androlin", "baru", true).unwrap();
+        assert_eq!(std::fs::read_to_string(d.join("luar/data")).unwrap(), "asli");
+        assert_eq!(std::fs::read_to_string(d.join("root/etc/resolv.conf")).unwrap(), "baru");
+        assert!(!d.join("luar/apt.conf.d/99androlin").exists());
+        std::fs::remove_dir_all(d).unwrap();
     }
 
     #[test]

@@ -228,9 +228,10 @@ private fun Taskbar(
     onOpen: (AppEntry) -> Unit,
 ) {
     val context = LocalContext.current
-    val time by produceState("") {
+    var time by remember { mutableStateOf("") }
+    WhileVisible {
         while (true) {
-            value = DateFormat.getTimeFormat(context).format(Date())
+            time = DateFormat.getTimeFormat(context).format(Date())
             delay(1_000)
         }
     }

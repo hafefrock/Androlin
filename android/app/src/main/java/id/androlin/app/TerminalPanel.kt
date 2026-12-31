@@ -118,6 +118,8 @@ fun TerminalPanel(core: CoreClient) {
     LaunchedEffect(current, scroll, sessions) {
         view = View()
         exit = null
+    }
+    WhileVisible(current, scroll, sessions) {
         var seen = 0L
         while (current in sessions) {
             val reply = core.ask("term_read") {

@@ -7,6 +7,7 @@
         </intent>
     </queries>
     <application
+        android:allowBackup="false"
         android:label="Androlin"
         android:theme="@android:style/Theme.Material.NoActionBar">
         <activity

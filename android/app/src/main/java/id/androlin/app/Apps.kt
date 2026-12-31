@@ -12,17 +12,27 @@ data class AppEntry(val component: ComponentName, val label: String, val icon: I
     val key: String get() = component.flattenToString()
 }
 
+// Ikon hanya digambar ulang jika paketnya diperbarui.
+private val icons = java.util.concurrent.ConcurrentHashMap<String, ImageBitmap>()
+
 fun loadApps(context: Context): List<AppEntry> {
     val pm = context.packageManager
     val query = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
     return pm.queryIntentActivities(query, 0)
         .filter { it.activityInfo.packageName != context.packageName }
-        .map {
-            AppEntry(
-                ComponentName(it.activityInfo.packageName, it.activityInfo.name),
-                it.loadLabel(pm).toString(),
-                it.loadIcon(pm).toBitmap(96, 96).asImageBitmap(),
-            )
+        .mapNotNull {
+            // Paket bisa dihapus di tengah pemuatan; lewati saja.
+            runCatching {
+                val component = ComponentName(it.activityInfo.packageName, it.activityInfo.name)
+                val updated = pm.getPackageInfo(component.packageName, 0).lastUpdateTime
+                AppEntry(
+                    component,
+                    it.loadLabel(pm).toString(),
+                    icons.getOrPut("${component.flattenToString()}@$updated") {
+                        it.loadIcon(pm).toBitmap(96, 96).asImageBitmap()
+                    },
+                )
+            }.getOrNull()
         }
         .sortedBy { it.label.lowercase() }
 }
