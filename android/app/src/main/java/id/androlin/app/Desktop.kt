@@ -141,7 +141,7 @@ private fun Drawer(
     onTogglePin: (AppEntry) -> Unit,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
-    Surface(Modifier.fillMaxSize(), color = Color(0xEE111111)) {
+    Surface(Modifier.fillMaxSize(), color = Color(0xEE111111), contentColor = Color.White) {
         Column(Modifier.padding(12.dp)) {
             OutlinedTextField(
                 query, { query = it }, Modifier.fillMaxWidth(),
@@ -173,7 +173,7 @@ private fun Drawer(
 @Composable
 private fun SettingsPanel(onGui: () -> Unit, core: CoreClient, coreInfo: String, resources: String, onPickWallpaper: () -> Unit, onResetWallpaper: () -> Unit) {
     val context = LocalContext.current
-    Surface(Modifier.fillMaxSize(), color = Color(0xEE111111)) {
+    Surface(Modifier.fillMaxSize(), color = Color(0xEE111111), contentColor = Color.White) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Pengaturan", style = MaterialTheme.typography.headlineSmall)
             Button(onPickWallpaper) { Text("Pilih wallpaper") }
@@ -213,6 +213,7 @@ private fun SettingsPanel(onGui: () -> Unit, core: CoreClient, coreInfo: String,
             OutlinedButton(onGui) { Text("Desktop Linux (eksperimen)") }
             FontSizeSetting()
             SharedFilesCard()
+            Text("Versi ${context.packageManager.getPackageInfo(context.packageName, 0).versionName}")
             Text(coreInfo)
             Text(resources)
             Text("ABI perangkat: ${Build.SUPPORTED_ABIS.joinToString()}")
@@ -238,7 +239,7 @@ private fun Taskbar(
             delay(1_000)
         }
     }
-    Surface(color = Color(0xDD000000)) {
+    Surface(color = Color(0xDD000000), contentColor = Color.White) {
         Row(Modifier.fillMaxWidth().padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onDrawer) { Text("Aplikasi") }
             TextButton(onTerminal) { Text(">_") }

@@ -5,7 +5,7 @@ Isi kolom hasil dengan **Lolos**, **Gagal**, atau **Lewati**. Untuk kegagalan, c
 ## Informasi perangkat
 - Merek/model:
 - Versi Android:
-- ABI (lihat menu ⚙):
+- ABI (lihat menu ⚙): armeabi-v7a, armeabi (32-bit saja)
 - Versi Androlin:
 - Papan ketik:
 
@@ -15,9 +15,9 @@ Catatan: kunci debug dari GitHub Actions berbeda tiap build. Jika pemasangan dit
 | No | Langkah | Hasil yang diharapkan | Hasil |
 |---|---|---|---|
 | 0.1 | Actions → `build` pada commit terbaru | Sukses, ada artefak `androlin-debug` | |
-| 0.2 | Pasang dan buka APK | Aplikasi terbuka tanpa crash | |
-| 0.3 | Lihat layar utama | Tertulis "Inti Rust" beserta arsitektur | |
-| 0.4 | ⚙ → baris ABI | ABI dan dukungan 32-bit tampil; catat di atas | |
+| 0.2 | Pasang dan buka APK | Aplikasi terbuka tanpa crash | Lolos |
+| 0.3 | Lihat layar utama | Tertulis "Inti Rust" beserta arsitektur | Lolos |
+| 0.4 | ⚙ → baris ABI | ABI dan dukungan 32-bit tampil; catat di atas | Lolos (armeabi-v7a, 32-bit ada) |
 
 ### Dipindahkan dari roadmap
 - [ ] Periksa ketersediaan ABI 32-bit pada setiap perangkat Android target dan catat perangkat yang tidak mendukung aplikasi 32-bit.

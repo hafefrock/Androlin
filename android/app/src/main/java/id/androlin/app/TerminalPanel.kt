@@ -54,7 +54,7 @@ private fun sessionIds(core: CoreClient): List<Int> {
 fun TerminalPanel(core: CoreClient) {
     val context = LocalContext.current
     if (!RootfsInstaller.isInstalled(context)) {
-        Surface(Modifier.fillMaxSize(), color = Color.Black) {
+        Surface(Modifier.fillMaxSize(), color = Color.Black, contentColor = Color.White) {
             Text("Pasang Ubuntu dulu lewat menu ⚙.", Modifier.padding(16.dp))
         }
         return
@@ -136,7 +136,7 @@ fun TerminalPanel(core: CoreClient) {
         }
     }
 
-    Surface(Modifier.fillMaxSize(), color = Color.Black) {
+    Surface(Modifier.fillMaxSize(), color = Color.Black, contentColor = Color.White) {
         Column {
             Row(Modifier.horizontalScroll(rememberScrollState())) {
                 sessions.forEachIndexed { index, id ->
