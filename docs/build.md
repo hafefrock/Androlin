@@ -16,4 +16,5 @@ Android Studio tidak diperlukan.
 - Perangkat tanpa ABI 32-bit tidak dapat memakai pustaka `armeabi-v7a` atau rootfs `armhf` dari aplikasi ini.
 - Android dapat menghentikan aplikasi di latar belakang, sehingga sesi terminal mati.
 - Daftar perangkat yang didukung belum ada; lihat `pengujian.md`.
+- Cadangan otomatis Android dimatikan (`allowBackup=false`); simpan berkas penting di luar aplikasi. Transfer antarperangkat pada Android 12+ belum diatur terpisah.
 - Runtime Linux: lihat `runtime.md`.

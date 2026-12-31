@@ -224,13 +224,15 @@ Androlin/
 
 ### Tahap 6 — Kinerja, Kompatibilitas, dan Stabilitas
 
-- [ ] Implementasikan pemuatan runtime hanya saat diperlukan.
-- [ ] Hindari pekerjaan latar belakang yang tidak diperlukan.
-- [ ] Tangani pembuatan ulang proses Android dan perubahan siklus hidup aktivitas.
-- [ ] Dokumentasikan perangkat yang tidak didukung dan batasan yang diketahui.
-- [ ] Perbaiki masalah stabilitas dan keamanan dengan prioritas tinggi.
+- [x] Implementasikan pemuatan runtime hanya saat diperlukan.
+- [x] Hindari pekerjaan latar belakang yang tidak diperlukan.
+- [x] Tangani pembuatan ulang proses Android dan perubahan siklus hidup aktivitas.
+- [x] Dokumentasikan perangkat yang tidak didukung dan batasan yang diketahui.
+- [x] Perbaiki masalah stabilitas dan keamanan dengan prioritas tinggi.
 
 **Target hasil:** kandidat rilis MVP yang stabil pada daftar perangkat yang didukung.
+
+**Status:** pengerjaan selesai; pengujian dan validasi ada di `pengujian.md`.
 
 ### Tahap 7 — Riset dan Purwarupa GUI Linux
 
@@ -345,14 +347,14 @@ Nomor versi merupakan target perencanaan dan dapat berubah setelah proses implem
 ## 11. Status Proyek Saat Ini
 
 **Nama proyek:** Androlin  
-**Tahap:** pengerjaan Tahap 0–5 selesai; pengujian berjalan di `pengujian.md` (31 Desember 2026)  
+**Tahap:** pengerjaan Tahap 0–6 selesai; pengujian berjalan di `pengujian.md` (1 Januari 2027)  
 **Arsitektur:** Aplikasi/peluncur Android yang berfokus pada Linux  
 **Model hak akses:** Tanpa root  
 **Distribusi Linux:** Ubuntu 26.04 LTS (Resolute Raccoon)  
 **ABI native Android:** `arm64-v8a` dan `armeabi-v7a`  
 **Arsitektur rootfs Ubuntu:** `arm64` dan `armhf`, dikelola secara terpisah  
 **Runtime:** PRoot  
-**Prioritas berikutnya:** jalankan `pengujian.md`, lalu Tahap 6  
+**Prioritas berikutnya:** jalankan `pengujian.md` dan perbaiki temuannya, lalu Tahap 7  
 **Fokus MVP:** Antarmuka Desktop + Inti Rust + Runtime Ubuntu 26.04 LTS + Terminal
 
 ---

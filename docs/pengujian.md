@@ -91,7 +91,7 @@ Catatan: kunci debug dari GitHub Actions berbeda tiap build. Jika pemasangan dit
 ### Dipindahkan dari roadmap
 - [ ] Uji penggunaan terminal Linux bersamaan dengan proses menjalankan aplikasi Android.
 
-## Tahap 6 — Kinerja dan stabilitas (belum dikerjakan)
+## Tahap 6 — Kinerja dan stabilitas
 | No | Yang diukur | Catatan | Hasil |
 |---|---|---|---|
 | 6.1 | Waktu mulai pertama dan berikutnya | Detik | |
@@ -106,6 +106,16 @@ Catatan: kunci debug dari GitHub Actions berbeda tiap build. Jika pemasangan dit
 - [ ] Ukur dampak penggunaan CPU dan baterai.
 - [ ] Uji kondisi memori rendah dan pemulihan runtime.
 - [ ] Uji berbagai versi Android dan perangkat dari beberapa produsen.
+
+### Perbaikan yang perlu dicek
+| No | Langkah | Hasil yang diharapkan | Hasil |
+|---|---|---|---|
+| 6.6 | `stty raw; sleep 20`, lalu tempel teks panjang | Aplikasi tetap responsif; `reset` atau tutup sesi setelahnya | |
+| 6.7 | `yes`, pindah aplikasi 1 menit, kembali, lalu ^C | Tampilan lanjut, proses berhenti | |
+| 6.8 | Kembali ke layar utama berkali-kali | Daftar aplikasi cepat muncul, ikon benar | |
+| 6.9 | Perbarui satu aplikasi Android | Ikon dan nama ikut diperbarui | |
+| 6.10 | `apt-get update` dan `ping`/`curl` setelah pembaruan | DNS tetap berfungsi | |
+| 6.11 | Aktifkan "Jangan simpan aktivitas", pindah aplikasi, kembali | Tidak crash, data tetap ada | |
 
 ## Tahap 7 — GUI Linux (belum dikerjakan)
 - [ ] Satu aplikasi GUI tampil.
