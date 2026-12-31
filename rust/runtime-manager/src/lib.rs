@@ -49,6 +49,20 @@ pub fn install(archive: &Path, sums: &str, name: &str, dest: &Path) -> Result<()
     fs::rename(&tmp, dest).map_err(text)
 }
 
+/// `remove_dir_all` tidak mengikuti symlink, jadi berkas di luar rootfs aman.
+pub fn remove(rootfs: &Path) -> Result<()> {
+    if !rootfs.exists() {
+        return Ok(());
+    }
+    // Ganti nama dulu agar penghapusan yang terputus tidak dianggap terpasang.
+    let tmp = rootfs.with_extension("tmp");
+    if tmp.exists() {
+        fs::remove_dir_all(&tmp).map_err(text)?;
+    }
+    fs::rename(rootfs, &tmp).map_err(text)?;
+    fs::remove_dir_all(tmp).map_err(text)
+}
+
 fn extract(archive: &Path, root: &Path) -> Result<()> {
     let root = root.canonicalize().map_err(text)?;
     let mut tar = Archive::new(GzDecoder::new(File::open(archive).map_err(text)?));
@@ -130,6 +144,20 @@ mod tests {
         let sums = format!("{} *a.tar.gz\n", file_hash(&a).unwrap());
         install(&a, &sums, "a.tar.gz", &d.join("root")).unwrap();
         assert_eq!(fs::read(d.join("root/usr/bin/dash")).unwrap(), b"hi");
+        fs::remove_dir_all(d).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn hapus_tidak_mengikuti_symlink() {
+        let d = dir("rm");
+        fs::create_dir_all(d.join("luar")).unwrap();
+        fs::write(d.join("luar/aman"), "x").unwrap();
+        fs::create_dir_all(d.join("root")).unwrap();
+        std::os::unix::fs::symlink(d.join("luar"), d.join("root/tautan")).unwrap();
+        remove(&d.join("root")).unwrap();
+        assert!(!d.join("root").exists());
+        assert!(d.join("luar/aman").exists());
         fs::remove_dir_all(d).unwrap();
     }
 

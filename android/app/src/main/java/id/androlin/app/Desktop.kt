@@ -1,5 +1,6 @@
 package id.androlin.app
 
+import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings
@@ -65,6 +66,31 @@ fun Desktop(core: CoreClient, coreInfo: String, resumeCount: Int) {
     }
     val togglePin: (AppEntry) -> Unit = { app ->
         state = core.togglePin(app.key)
+    }
+
+    // Penyiapan awal: ditawarkan sekali saja.
+    val setup = remember { context.getSharedPreferences("setup", Context.MODE_PRIVATE) }
+    var firstRun by remember {
+        mutableStateOf(!setup.getBoolean("seen", false) && !RootfsInstaller.isInstalled(context))
+    }
+    if (firstRun) {
+        val done = {
+            setup.edit().putBoolean("seen", true).apply()
+            firstRun = false
+        }
+        AlertDialog(
+            onDismissRequest = done,
+            title = { Text("Pasang Ubuntu?") },
+            text = { Text("Mengunduh Ubuntu 26.04 (${RootfsInstaller.arch}) ke penyimpanan aplikasi. Disarankan memakai Wi-Fi.") },
+            confirmButton = {
+                TextButton({
+                    done()
+                    panel = Panel.SETTINGS
+                    RootfsInstaller.install(context)
+                }) { Text("Pasang") }
+            },
+            dismissButton = { TextButton(done) { Text("Nanti") } },
+        )
     }
 
     // Sebagai peluncur, tombol kembali hanya menutup panel.
@@ -157,7 +183,26 @@ private fun SettingsPanel(core: CoreClient, coreInfo: String, resources: String,
                 Text(if (installed) "Ubuntu ${RootfsInstaller.arch} terpasang" else "Pasang Ubuntu ${RootfsInstaller.arch}")
             }
             RootfsInstaller.status?.let { Text(it) }
-            if (installed) ShellCard(core)
+            if (installed) {
+                ShellCard(core)
+                var confirm by remember { mutableStateOf(false) }
+                OutlinedButton({ confirm = true }) { Text("Hapus Ubuntu") }
+                if (confirm) {
+                    AlertDialog(
+                        onDismissRequest = { confirm = false },
+                        title = { Text("Hapus Ubuntu?") },
+                        text = { Text("Semua berkas dan paket di dalam Ubuntu akan hilang.") },
+                        confirmButton = {
+                            TextButton({
+                                confirm = false
+                                core.shell("shell_stop")
+                                RootfsInstaller.remove(context)
+                            }) { Text("Hapus") }
+                        },
+                        dismissButton = { TextButton({ confirm = false }) { Text("Batal") } },
+                    )
+                }
+            }
             Text(coreInfo)
             Text(resources)
             Text("ABI perangkat: ${Build.SUPPORTED_ABIS.joinToString()}")

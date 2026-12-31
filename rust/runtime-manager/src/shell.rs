@@ -49,6 +49,11 @@ pub fn prepare(config: &Config) -> std::io::Result<()> {
         let _ = std::fs::remove_file(&resolv);
         std::fs::write(&resolv, "nameserver 8.8.8.8\nnameserver 1.1.1.1\n")?;
     }
+    // PRoot tidak bisa berganti pengguna sungguhan, jadi apt tidak memakai sandbox `_apt`.
+    let apt = config.rootfs.join("etc/apt/apt.conf.d");
+    if apt.is_dir() {
+        std::fs::write(apt.join("99androlin"), "APT::Sandbox::User \"root\";\n")?;
+    }
     Ok(())
 }
 

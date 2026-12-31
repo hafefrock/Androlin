@@ -15,6 +15,8 @@ import org.json.JSONObject
 object RootfsInstaller {
     private const val BASE = "https://cdimage.ubuntu.com/ubuntu-base/releases/26.04/release"
 
+    private const val MIN_FREE = 500L * 1024 * 1024
+
     val arch: String get() = if (Build.SUPPORTED_64_BIT_ABIS.isNotEmpty()) "arm64" else "armhf"
 
     var status by mutableStateOf<String?>(null)
@@ -33,6 +35,11 @@ object RootfsInstaller {
         busy = true
         val app = context.applicationContext
         thread {
+            if (app.filesDir.usableSpace < MIN_FREE) {
+                status = "Gagal: ruang kosong kurang dari ${MIN_FREE / 1_048_576} MB"
+                busy = false
+                return@thread
+            }
             val name = "ubuntu-base-26.04.1-base-$arch.tar.gz"
             val archive = File(app.cacheDir, name)
             runCatching {
@@ -52,6 +59,22 @@ object RootfsInstaller {
                 status = "Gagal: ${it.message}"
             }
             archive.delete()
+            busy = false
+        }
+    }
+
+    @Synchronized
+    fun remove(context: Context) {
+        if (busy) return
+        busy = true
+        val dest = target(context.applicationContext)
+        status = "Menghapus Ubuntu..."
+        thread {
+            status = runCatching {
+                val reply = JSONObject(NativeBridge.removeRootfs(dest.path))
+                check(reply.getBoolean("ok")) { reply.optString("error") }
+                "Ubuntu dihapus"
+            }.getOrElse { "Gagal: ${it.message}" }
             busy = false
         }
     }

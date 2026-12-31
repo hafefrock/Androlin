@@ -120,3 +120,21 @@ pub extern "system" fn Java_id_androlin_app_NativeBridge_installRootfs<'l>(
     };
     reply(&mut env, text)
 }
+
+/// Lama berjalan: panggil dari thread latar belakang.
+#[no_mangle]
+pub extern "system" fn Java_id_androlin_app_NativeBridge_removeRootfs<'l>(
+    mut env: JNIEnv<'l>,
+    _class: JClass<'l>,
+    path: JString<'l>,
+) -> jstring {
+    let result = env
+        .get_string(&path)
+        .map_err(|e| e.to_string())
+        .and_then(|p| runtime_manager::remove(Path::new(&String::from(p))));
+    let text = match result {
+        Ok(()) => r#"{"ok":true}"#.to_owned(),
+        Err(e) => error_json(&e),
+    };
+    reply(&mut env, text)
+}
