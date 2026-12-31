@@ -40,6 +40,7 @@ fun ShellCard(core: CoreClient) {
                         put("native_dir", context.applicationInfo.nativeLibraryDir)
                         put("rootfs", RootfsInstaller.target(context).path)
                         put("tmp_dir", File(context.cacheDir, "proot").path)
+                        put("shared_dir", sharedDir(context).path)
                     }
                 },
                 enabled = !status.running,

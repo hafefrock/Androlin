@@ -77,6 +77,7 @@ fun TerminalPanel(core: CoreClient) {
             put("native_dir", context.applicationInfo.nativeLibraryDir)
             put("rootfs", RootfsInstaller.target(context).path)
             put("tmp_dir", File(context.cacheDir, "proot").path)
+            put("shared_dir", sharedDir(context).path)
             put("rows", size.first)
             put("cols", size.second)
         }
@@ -154,9 +155,9 @@ fun TerminalPanel(core: CoreClient) {
             error?.let { Text(it, color = Color.Red) }
             exit?.let { Text("Proses selesai, kode $it", color = Color.Yellow) }
 
-            val style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = Color(0xFFDDDDDD))
+            val style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = terminalFontSize(context).sp, color = Color(0xFFDDDDDD))
             val measurer = rememberTextMeasurer()
-            val cell = remember(measurer) { measurer.measure("MMMMMMMMMM", style).size }
+            val cell = remember(measurer, style.fontSize) { measurer.measure("MMMMMMMMMM", style).size }
             val cellHeight = with(LocalDensity.current) { cell.height.toDp() }
             BoxWithConstraints(
                 Modifier.weight(1f).fillMaxWidth().clickable {

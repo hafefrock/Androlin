@@ -11,6 +11,8 @@ pub struct Config {
     pub native_dir: PathBuf,
     pub rootfs: PathBuf,
     pub tmp_dir: PathBuf,
+    /// Satu-satunya folder yang dipetakan dari aplikasi, sebagai /root/shared.
+    pub shared_dir: PathBuf,
 }
 
 /// `script` kosong berarti Bash interaktif.
@@ -25,7 +27,12 @@ pub fn command(config: &Config, script: Option<&str>) -> Command {
     }
     c.args(["--kill-on-exit", "--link2symlink", "-0", "-r"])
         .arg(&config.rootfs)
-        .args(["-b", "/dev", "-b", "/proc", "-b", "/sys", "-w", "/root"])
+        .args(["-b", "/dev", "-b", "/proc", "-b", "/sys", "-w", "/root", "-b"])
+        .arg({
+            let mut bind = config.shared_dir.clone().into_os_string();
+            bind.push(":/root/shared");
+            bind
+        })
         // `env -i` mencegah variabel Android bocor ke Ubuntu.
         .args([
             "/usr/bin/env",
@@ -43,7 +50,15 @@ pub fn command(config: &Config, script: Option<&str>) -> Command {
 
 /// Ubuntu Base tidak membawa konfigurasi DNS.
 pub fn prepare(config: &Config) -> std::io::Result<()> {
+    let fail = |m: &str| Err(std::io::Error::other(m.to_owned()));
+    if !config.native_dir.join("libproot.so").is_file() {
+        return fail("PRoot tidak tersedia untuk ABI perangkat ini");
+    }
+    if !config.rootfs.join("usr/bin/bash").is_file() {
+        return fail("Ubuntu belum terpasang atau tidak lengkap; pasang lewat menu pengaturan");
+    }
     std::fs::create_dir_all(&config.tmp_dir)?;
+    std::fs::create_dir_all(&config.shared_dir)?;
     let resolv = config.rootfs.join("etc/resolv.conf");
     let usable = std::fs::symlink_metadata(&resolv).is_ok_and(|m| m.is_file() && m.len() > 0);
     if !usable {
@@ -141,6 +156,20 @@ mod tests {
         wait_for(|| s.exit_code().is_some() && s.output().len() >= 11);
         assert_eq!(s.exit_code(), Some(3));
         assert!(s.output().contains("halo") && s.output().contains("galat"));
+    }
+
+    #[test]
+    fn pesan_jelas_bila_belum_siap_dan_folder_bersama_dipetakan() {
+        let none = PathBuf::from("/tidak-ada");
+        let config = Config {
+            native_dir: none.clone(),
+            rootfs: none.clone(),
+            tmp_dir: none.clone(),
+            shared_dir: "/data/shared".into(),
+        };
+        assert!(prepare(&config).unwrap_err().to_string().contains("PRoot"));
+        let c = command(&config, None);
+        assert!(c.get_args().any(|a| a == "/data/shared:/root/shared"));
     }
 
     #[test]

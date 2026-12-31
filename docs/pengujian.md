@@ -1,0 +1,100 @@
+# Panduan Pengujian Androlin
+
+Isi kolom hasil dengan **Lolos**, **Gagal**, atau **Lewati**. Untuk kegagalan, catat langkah, pesan galat, dan tangkapan layar.
+
+## Informasi perangkat
+- Merek/model:
+- Versi Android:
+- ABI (lihat menu ⚙):
+- Versi Androlin:
+- Papan ketik:
+
+Catatan: kunci debug dari GitHub Actions berbeda tiap build. Jika pemasangan ditolak, hapus versi lama dulu; rootfs dan berkas bersama ikut terhapus.
+
+## Tahap 0 — Persiapan
+| No | Langkah | Hasil yang diharapkan | Hasil |
+|---|---|---|---|
+| 0.1 | Actions → `build` pada commit terbaru | Sukses, ada artefak `androlin-debug` | |
+| 0.2 | Pasang dan buka APK | Aplikasi terbuka tanpa crash | |
+| 0.3 | Lihat layar utama | Tertulis "Inti Rust" beserta arsitektur | |
+| 0.4 | ⚙ → baris ABI | ABI dan dukungan 32-bit tampil; catat di atas | |
+
+## Tahap 1 — Antarmuka desktop
+| No | Langkah | Hasil yang diharapkan | Hasil |
+|---|---|---|---|
+| 1.1 | Tekan Aplikasi, cari nama aplikasi | Daftar tersaring | |
+| 1.2 | Ketuk satu aplikasi | Aplikasi terbuka, muncul di "terbaru" | |
+| 1.3 | Tekan lama aplikasi | Tersemat di dock; tekan lama lagi melepasnya | |
+| 1.4 | ⚙ → Pilih wallpaper, lalu Wallpaper bawaan | Latar berganti, lalu kembali | |
+| 1.5 | ⚙ → Jadikan peluncur utama | Tombol Home membuka Androlin | |
+| 1.6 | Putar layar di setiap panel | Tidak crash, tidak tertutup bilah sistem | |
+
+## Tahap 2 — Inti Rust
+| No | Langkah | Hasil yang diharapkan | Hasil |
+|---|---|---|---|
+| 2.1 | Sematkan aplikasi, pilih wallpaper, paksa berhenti, buka lagi | Keduanya tetap ada | |
+| 2.2 | Buka ⚙ | Memori (MB) dan jumlah thread tampil | |
+| 2.3 | Pasang aplikasi Android baru, kembali ke Androlin | Muncul di daftar aplikasi | |
+
+## Tahap 3 — Runtime Linux
+| No | Langkah | Hasil yang diharapkan | Hasil |
+|---|---|---|---|
+| 3.1 | Buka pertama kali | Ditawari memasang Ubuntu | |
+| 3.2 | Pasang Ubuntu (Wi-Fi) | Progres unduh, lalu "terpasang" | |
+| 3.3 | Matikan internet, coba pasang | Pesan "Gagal: …", tidak crash | |
+| 3.4 | ⚙ → Perintah Ubuntu: `uname -a; head -n 3 /etc/os-release; whoami` | Ubuntu 26.04, `root`, kode 0 | |
+| 3.5 | `sleep 60`, lalu Hentikan | Perintah berhenti | |
+| 3.6 | `apt-get update && apt-get install -y nano` | Kode 0 | |
+| 3.7 | Hapus Ubuntu, lalu pasang lagi | Terhapus, lalu terpasang bersih | |
+| 3.8 | Ulangi 3.2–3.4 pada perangkat `armhf` | Sama seperti di `arm64` | |
+
+## Tahap 4 — Terminal
+| No | Langkah | Hasil yang diharapkan | Hasil |
+|---|---|---|---|
+| 4.1 | `>_`, ketuk layar, `ls /`, Enter | Daftar folder tampil | |
+| 4.2 | Ketik lalu Backspace | Tidak ada huruf dobel atau tertinggal | |
+| 4.3 | `sleep 30`, lalu ^C | Kembali ke prompt | |
+| 4.4 | `nano tes.txt`, panah, Ctrl+O, Enter, Ctrl+X | Berkas tersimpan | |
+| 4.5 | `stty size`, putar layar, ulangi | Ukuran berubah mengikuti layar | |
+| 4.6 | `seq 200`, lalu Riwayat ▲ dan ▼ | Baris lama terlihat | |
+| 4.7 | + Baru sampai 4 sesi, coba yang ke-5 | Ada pesan batas sesi | |
+| 4.8 | Ketik `exit` | Muncul "Proses selesai, kode 0" | |
+| 4.9 | Tutup sesi | Sesi hilang dari daftar | |
+| 4.10 | Pindah aplikasi 5 menit, kembali | Sesi masih ada (catat bila mati) | |
+
+## Tahap 5 — Integrasi Android dan Linux
+| No | Langkah | Hasil yang diharapkan | Hasil |
+|---|---|---|---|
+| 5.1 | Lihat layar utama setelah membuka terminal | Status Ubuntu dan jumlah sesi benar | |
+| 5.2 | ⚙ → Impor berkas, lalu `ls /root/shared` | Berkas terlihat | |
+| 5.3 | `echo halo > /root/shared/a.txt`, Segarkan, Simpan ke… | Isi berkas tersimpan benar | |
+| 5.4 | Bagikan `a.txt` | Aplikasi lain menerima berkas | |
+| 5.5 | `ln -s /etc/hostname /root/shared/tautan`, Segarkan | `tautan` tidak muncul di daftar | |
+| 5.6 | Impor berkas bernama sama dua kali | Salinan kedua diberi awalan angka | |
+| 5.7 | Ubah huruf terminal, buka terminal | Ukuran huruf berubah | |
+| 5.8 | Jalankan `sleep 60` di terminal, buka aplikasi Android, kembali | Sesi masih berjalan | |
+
+## Tahap 6 — Kinerja dan stabilitas (belum dikerjakan)
+| No | Yang diukur | Catatan | Hasil |
+|---|---|---|---|
+| 6.1 | Waktu mulai pertama dan berikutnya | Detik | |
+| 6.2 | Memori saat diam dan saat terminal dipakai | MB | |
+| 6.3 | Baterai setelah 30 menit | Persen | |
+| 6.4 | Memori rendah (buka banyak aplikasi) | Aplikasi pulih tanpa data rusak | |
+| 6.5 | Perangkat dari produsen dan versi Android lain | Daftar perangkat | |
+
+## Tahap 7 — GUI Linux (belum dikerjakan)
+- [ ] Satu aplikasi GUI tampil.
+- [ ] Sentuhan, papan ketik, penunjuk, dan ubah ukuran berfungsi.
+- [ ] Kinerja dan kelayakan tanpa root dicatat.
+
+## Tahap 8 — Desktop lanjutan (belum dikerjakan)
+- [ ] Beberapa ruang kerja dan pengelolaan jendela.
+- [ ] Kustomisasi, profil runtime, tampilan proses.
+- [ ] Papan ketik dan tetikus eksternal.
+
+## Penerimaan MVP
+- [ ] Semua uji Tahap 0–5 lolos.
+- [ ] Teruji pada `arm64` dan `armhf`.
+- [ ] Uji siklus hidup, stabilitas, dan keamanan Tahap 6 lolos.
+- [ ] Petunjuk pembangunan dan pemasangan lengkap.

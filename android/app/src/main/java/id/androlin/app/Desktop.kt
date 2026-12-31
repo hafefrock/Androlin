@@ -103,11 +103,10 @@ fun Desktop(core: CoreClient, coreInfo: String, resumeCount: Int) {
         Column(Modifier.fillMaxSize().safeDrawingPadding()) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when (panel) {
-                    Panel.NONE -> Text(
-                        listOfNotNull("Androlin", coreInfo, core.error).joinToString("\n"),
-                        Modifier.padding(16.dp),
-                        color = Color.White,
-                    )
+                    Panel.NONE -> Column(Modifier.padding(16.dp)) {
+                        Text(listOfNotNull("Androlin", coreInfo, core.error).joinToString("\n"), color = Color.White)
+                        Text(runtimeStatus(context, core), color = Color.White)
+                    }
                     Panel.TERMINAL -> TerminalPanel(core)
                     Panel.DRAWER -> Drawer(apps, pinned, open, togglePin)
                     Panel.SETTINGS -> SettingsPanel(
@@ -209,6 +208,8 @@ private fun SettingsPanel(core: CoreClient, coreInfo: String, resources: String,
                     )
                 }
             }
+            FontSizeSetting()
+            SharedFilesCard()
             Text(coreInfo)
             Text(resources)
             Text("ABI perangkat: ${Build.SUPPORTED_ABIS.joinToString()}")

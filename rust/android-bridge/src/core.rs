@@ -54,7 +54,7 @@ impl Core {
                 let usage = resource_monitor::current().map_err(|e| e.to_string())?;
                 return Ok(json!({ "ok": true, "resources": usage }));
             }
-            Request::ShellStart { script, native_dir, rootfs, tmp_dir } => {
+            Request::ShellStart { script, native_dir, rootfs, tmp_dir, shared_dir } => {
                 if self.shell.as_mut().is_some_and(|s| s.exit_code().is_none()) {
                     return Err("masih ada perintah yang berjalan".into());
                 }
@@ -62,6 +62,7 @@ impl Core {
                     native_dir: native_dir.into(),
                     rootfs: rootfs.into(),
                     tmp_dir: tmp_dir.into(),
+                    shared_dir: shared_dir.into(),
                 };
                 shell::prepare(&config).map_err(|e| e.to_string())?;
                 let session = Session::start(shell::command(&config, Some(&script)))
@@ -76,11 +77,12 @@ impl Core {
                 }
                 return Ok(self.shell_status());
             }
-            Request::TermOpen { native_dir, rootfs, tmp_dir, rows, cols } => {
+            Request::TermOpen { native_dir, rootfs, tmp_dir, shared_dir, rows, cols } => {
                 let config = Config {
                     native_dir: native_dir.into(),
                     rootfs: rootfs.into(),
                     tmp_dir: tmp_dir.into(),
+                    shared_dir: shared_dir.into(),
                 };
                 shell::prepare(&config).map_err(|e| e.to_string())?;
                 let id = self
