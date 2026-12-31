@@ -25,12 +25,12 @@ Catatan: kunci debug dari GitHub Actions berbeda tiap build. Jika pemasangan dit
 ## Tahap 1 — Antarmuka desktop
 | No | Langkah | Hasil yang diharapkan | Hasil |
 |---|---|---|---|
-| 1.1 | Tekan Aplikasi, cari nama aplikasi | Daftar tersaring | |
-| 1.2 | Ketuk satu aplikasi | Aplikasi terbuka, muncul di "terbaru" | |
-| 1.3 | Tekan lama aplikasi | Tersemat di dock; tekan lama lagi melepasnya | |
-| 1.4 | ⚙ → Pilih wallpaper, lalu Wallpaper bawaan | Latar berganti, lalu kembali | |
-| 1.5 | ⚙ → Jadikan peluncur utama | Tombol Home membuka Androlin | |
-| 1.6 | Putar layar di setiap panel | Tidak crash, tidak tertutup bilah sistem | 0.7.2: kiri, kanan, tegak lolos; terbalik tidak berputar (diperbaiki di 0.7.3, uji ulang) |
+| 1.1 | Tekan Aplikasi, cari nama aplikasi | Daftar tersaring | Lolos |
+| 1.2 | Ketuk satu aplikasi | Aplikasi terbuka, muncul di "terbaru" | Lolos |
+| 1.3 | Tekan lama aplikasi | Tersemat di dock; tekan lama lagi melepasnya | Lolos |
+| 1.4 | ⚙ → Pilih wallpaper, lalu Wallpaper bawaan | Latar berganti, lalu kembali | Lolos |
+| 1.5 | ⚙ → Jadikan peluncur utama | Tombol Home membuka Androlin | Lolos |
+| 1.6 | Putar layar di setiap panel | Tidak crash, tidak tertutup bilah sistem | Lolos (tegak, kiri, kanan; posisi terbalik dari 0.7.3 belum dikonfirmasi) |
 
 ### Dipindahkan dari roadmap
 - [ ] Tangani rotasi layar, berbagai resolusi, dan area aman sistem.
