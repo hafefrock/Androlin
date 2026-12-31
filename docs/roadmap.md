@@ -199,20 +199,22 @@ Androlin/
 
 **Target hasil:** lingkungan pengguna Ubuntu 26.04 LTS ARM64 dan ARMHF masing-masing dapat dijalankan tanpa root pada perangkat uji yang kompatibel.
 
-**Status:** berlangsung. Rootfs, PRoot, dan perintah Bash sekali jalan terbukti berjalan di satu perangkat fisik (31 Desember 2026). Penyiapan awal, pasang ulang, dan `docs/runtime.md` sudah dibuat (belum diuji di perangkat). Validasi terpisah `arm64` dan `armhf` belum selesai.
+**Status:** berlangsung. Rootfs, PRoot, dan perintah Bash sekali jalan terbukti berjalan di satu perangkat fisik (31 Desember 2026). Penyiapan awal, pasang ulang, dan `docs/runtime.md` sudah dibuat (`apt-get` sudah berhasil di perangkat). Validasi terpisah `arm64` dan `armhf` belum selesai.
 
 ### Tahap 4 — Pengelolaan Terminal dan Proses
 
-- [ ] Buat layar terminal dan antarmuka sesi.
+- [x] Buat layar terminal dan antarmuka sesi.
 - [ ] Implementasikan sesi terminal berbasis PTY menggunakan pustaka yang telah diuji pada Android.
-- [ ] Dukung sesi Bash interaktif.
-- [ ] Tangani perubahan ukuran terminal dan masukan pengguna dengan benar.
-- [ ] Implementasikan pembuatan dan penghentian sesi.
-- [ ] Pantau proses yang dijalankan oleh runtime Linux Androlin.
-- [ ] Implementasikan pengelolaan siklus hidup perintah dan sesi secara aman.
+- [x] Dukung sesi Bash interaktif.
+- [x] Tangani perubahan ukuran terminal dan masukan pengguna dengan benar.
+- [x] Implementasikan pembuatan dan penghentian sesi.
+- [x] Pantau proses yang dijalankan oleh runtime Linux Androlin.
+- [x] Implementasikan pengelolaan siklus hidup perintah dan sesi secara aman.
 - [ ] Simpan keluaran terminal dan metadata sesi jika diperlukan.
 
 **Target hasil:** terminal Linux yang dapat digunakan dan terintegrasi dengan Androlin.
+
+**Status:** kode selesai, tes PTY di host dan build berhasil; belum diuji di perangkat. Belum ada warna, salin teks, atau layanan latar depan.
 
 ### Tahap 5 — Integrasi Android dan Linux
 
@@ -367,14 +369,14 @@ Nomor versi merupakan target perencanaan dan dapat berubah setelah proses implem
 ## 11. Status Proyek Saat Ini
 
 **Nama proyek:** Androlin  
-**Tahap:** Tahap 3 berlangsung; shell PRoot sudah berjalan di perangkat (31 Desember 2026)  
+**Tahap:** Tahap 4 diimplementasikan, menunggu uji perangkat (31 Desember 2026)  
 **Arsitektur:** Aplikasi/peluncur Android yang berfokus pada Linux  
 **Model hak akses:** Tanpa root  
 **Distribusi Linux:** Ubuntu 26.04 LTS (Resolute Raccoon)  
 **ABI native Android:** `arm64-v8a` dan `armeabi-v7a`  
 **Arsitektur rootfs Ubuntu:** `arm64` dan `armhf`, dikelola secara terpisah  
 **Runtime:** PRoot  
-**Prioritas berikutnya:** selesaikan sisa Tahap 3 dan validasi fitur Tahap 1–2 di perangkat  
+**Prioritas berikutnya:** uji terminal di perangkat, sisa validasi Tahap 1–3, lalu Tahap 5  
 **Fokus MVP:** Antarmuka Desktop + Inti Rust + Runtime Ubuntu 26.04 LTS + Terminal
 
 ---
