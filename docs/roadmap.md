@@ -204,7 +204,7 @@ Androlin/
 ### Tahap 4 — Pengelolaan Terminal dan Proses
 
 - [x] Buat layar terminal dan antarmuka sesi.
-- [x] Implementasikan sesi terminal berbasis PTY menggunakan pustaka yang telah diuji pada Android.
+- [ ] Implementasikan sesi terminal berbasis PTY menggunakan pustaka yang telah diuji pada Android.
 - [x] Dukung sesi Bash interaktif.
 - [x] Tangani perubahan ukuran terminal dan masukan pengguna dengan benar.
 - [x] Implementasikan pembuatan dan penghentian sesi.
