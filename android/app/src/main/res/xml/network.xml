@@ -1,0 +1,6 @@
+<network-security-config>
+    <!-- HTTP polos hanya untuk noVNC di perangkat ini sendiri. -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+    </domain-config>
+</network-security-config>

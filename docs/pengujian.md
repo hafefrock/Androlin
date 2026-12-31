@@ -117,10 +117,20 @@ Catatan: kunci debug dari GitHub Actions berbeda tiap build. Jika pemasangan dit
 | 6.10 | `apt-get update` dan `ping`/`curl` setelah pembaruan | DNS tetap berfungsi | |
 | 6.11 | Aktifkan "Jangan simpan aktivitas", pindah aplikasi, kembali | Tidak crash, data tetap ada | |
 
-## Tahap 7 — GUI Linux (belum dikerjakan)
-- [ ] Satu aplikasi GUI tampil.
-- [ ] Sentuhan, papan ketik, penunjuk, dan ubah ukuran berfungsi.
-- [ ] Kinerja dan kelayakan tanpa root dicatat.
+## Tahap 7 — GUI Linux
+| No | Langkah | Hasil yang diharapkan | Hasil |
+|---|---|---|---|
+| 7.1 | ⚙ → Desktop Linux → Pasang paket GUI | Terminal menulis "Paket GUI terpasang." | |
+| 7.2 | Mulai GUI | Jendela xterm tampil | |
+| 7.3 | Ketik lewat tombol papan ketik noVNC | Huruf muncul benar | |
+| 7.4 | Sentuh, geser, pakai tetikus bila ada | Penunjuk mengikuti | |
+| 7.5 | Putar layar, pindah aplikasi, kembali | Tersambung lagi | |
+| 7.6 | Hentikan GUI, lalu Mulai lagi | Berhasil tanpa galat port | |
+
+### Dipindahkan dari roadmap
+- [ ] Evaluasi penanganan papan ketik, penunjuk, sentuhan, dan perubahan ukuran.
+- [ ] Nilai batasan kinerja dan kompatibilitas.
+- [ ] Dokumentasikan apakah purwarupa layak dijalankan pada Android tanpa root.
 
 ## Tahap 8 — Desktop lanjutan (belum dikerjakan)
 - [ ] Beberapa ruang kerja dan pengelolaan jendela.

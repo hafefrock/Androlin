@@ -36,7 +36,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
-private enum class Panel { NONE, DRAWER, SETTINGS, TERMINAL }
+private enum class Panel { NONE, DRAWER, SETTINGS, TERMINAL, GUI }
 
 @Composable
 fun Desktop(core: CoreClient, coreInfo: String, resumeCount: Int) {
@@ -108,9 +108,11 @@ fun Desktop(core: CoreClient, coreInfo: String, resumeCount: Int) {
                         Text(runtimeStatus(context, core), color = Color.White)
                     }
                     Panel.TERMINAL -> TerminalPanel(core)
+                    Panel.GUI -> GuiPanel(core)
                     Panel.DRAWER -> Drawer(apps, pinned, open, togglePin)
                     Panel.SETTINGS -> SettingsPanel(
                         core = core,
+                        onGui = { panel = Panel.GUI },
                         coreInfo = coreInfo,
                         resources = core.resources(),
                         onPickWallpaper = { picker.launch(arrayOf("image/*")) },
@@ -169,7 +171,7 @@ private fun Drawer(
 }
 
 @Composable
-private fun SettingsPanel(core: CoreClient, coreInfo: String, resources: String, onPickWallpaper: () -> Unit, onResetWallpaper: () -> Unit) {
+private fun SettingsPanel(onGui: () -> Unit, core: CoreClient, coreInfo: String, resources: String, onPickWallpaper: () -> Unit, onResetWallpaper: () -> Unit) {
     val context = LocalContext.current
     Surface(Modifier.fillMaxSize(), color = Color(0xEE111111)) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -208,6 +210,7 @@ private fun SettingsPanel(core: CoreClient, coreInfo: String, resources: String,
                     )
                 }
             }
+            OutlinedButton(onGui) { Text("Desktop Linux (eksperimen)") }
             FontSizeSetting()
             SharedFilesCard()
             Text(coreInfo)

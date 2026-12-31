@@ -29,7 +29,7 @@ fun sharedDir(context: Context) = File(context.filesDir, "shared").apply { mkdir
  */
 private fun sharedFiles(context: Context): List<File> =
     sharedDir(context).listFiles().orEmpty()
-        .filter { it.isFile && !Files.isSymbolicLink(it.toPath()) }
+        .filter { it.isFile && it.name != ".androlin-gui.sh" && !Files.isSymbolicLink(it.toPath()) }
         .sortedBy { it.name }
 
 private fun displayName(context: Context, uri: Uri): String {

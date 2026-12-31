@@ -238,15 +238,14 @@ Androlin/
 
 Tahap ini bersifat eksperimental dan tidak boleh menghambat penyelesaian MVP yang berfokus pada terminal.
 
-- [ ] Teliti pendekatan tampilan Linux yang kompatibel dengan Android.
-- [ ] Tentukan arsitektur penghubung tampilan dan masukan pengguna.
-- [ ] Evaluasi pilihan berbasis Wayland dan kebutuhan integrasinya dengan Android.
-- [ ] Buat purwarupa untuk menampilkan satu aplikasi GUI Linux.
-- [ ] Evaluasi penanganan papan ketik, penunjuk, sentuhan, dan perubahan ukuran.
-- [ ] Nilai batasan kinerja dan kompatibilitas.
-- [ ] Dokumentasikan apakah purwarupa layak dijalankan pada Android tanpa root.
+- [x] Teliti pendekatan tampilan Linux yang kompatibel dengan Android.
+- [x] Tentukan arsitektur penghubung tampilan dan masukan pengguna.
+- [x] Evaluasi pilihan berbasis Wayland dan kebutuhan integrasinya dengan Android.
+- [x] Buat purwarupa untuk menampilkan satu aplikasi GUI Linux.
 
 **Target hasil:** bukti konsep GUI Linux yang terdokumentasi, jika secara teknis memungkinkan.
+
+**Status:** purwarupa dibuat (`gui.md`); pengujian di perangkat ada di `pengujian.md`.
 
 ### Tahap 8 — Fitur Desktop Lanjutan
 
@@ -347,14 +346,14 @@ Nomor versi merupakan target perencanaan dan dapat berubah setelah proses implem
 ## 11. Status Proyek Saat Ini
 
 **Nama proyek:** Androlin  
-**Tahap:** pengerjaan Tahap 0–6 selesai; pengujian berjalan di `pengujian.md` (1 Januari 2027)  
+**Tahap:** pengerjaan Tahap 0–7 selesai; pengujian berjalan di `pengujian.md` (1 Januari 2027)  
 **Arsitektur:** Aplikasi/peluncur Android yang berfokus pada Linux  
 **Model hak akses:** Tanpa root  
 **Distribusi Linux:** Ubuntu 26.04 LTS (Resolute Raccoon)  
 **ABI native Android:** `arm64-v8a` dan `armeabi-v7a`  
 **Arsitektur rootfs Ubuntu:** `arm64` dan `armhf`, dikelola secara terpisah  
 **Runtime:** PRoot  
-**Prioritas berikutnya:** jalankan `pengujian.md` dan perbaiki temuannya, lalu Tahap 7  
+**Prioritas berikutnya:** jalankan `pengujian.md` dan perbaiki temuannya, lalu Tahap 8  
 **Fokus MVP:** Antarmuka Desktop + Inti Rust + Runtime Ubuntu 26.04 LTS + Terminal
 
 ---
