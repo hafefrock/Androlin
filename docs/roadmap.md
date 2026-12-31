@@ -204,7 +204,7 @@ Androlin/
 ### Tahap 4 — Pengelolaan Terminal dan Proses
 
 - [x] Buat layar terminal dan antarmuka sesi.
-- [ ] Implementasikan sesi terminal berbasis PTY menggunakan pustaka yang telah diuji pada Android.
+- [x] Implementasikan sesi terminal berbasis PTY menggunakan pustaka yang telah diuji pada Android.
 - [x] Dukung sesi Bash interaktif.
 - [x] Tangani perubahan ukuran terminal dan masukan pengguna dengan benar.
 - [x] Implementasikan pembuatan dan penghentian sesi.
@@ -218,15 +218,17 @@ Androlin/
 
 ### Tahap 5 — Integrasi Android dan Linux
 
-- [ ] Tambahkan katalog aplikasi Android dan tindakan untuk menjalankannya.
-- [ ] Tampilkan status runtime Linux pada antarmuka desktop.
-- [ ] Implementasikan pemilihan dan berbagi file melalui SAF.
-- [ ] Tentukan pemetaan penyimpanan bersama yang terkontrol untuk PRoot.
-- [ ] Tambahkan pengaturan runtime dan terminal.
-- [ ] Tambahkan pesan kesalahan yang jelas untuk operasi yang tidak didukung.
+- [x] Tambahkan katalog aplikasi Android dan tindakan untuk menjalankannya.
+- [x] Tampilkan status runtime Linux pada antarmuka desktop.
+- [x] Implementasikan pemilihan dan berbagi file melalui SAF.
+- [x] Tentukan pemetaan penyimpanan bersama yang terkontrol untuk PRoot.
+- [x] Tambahkan pengaturan runtime dan terminal.
+- [x] Tambahkan pesan kesalahan yang jelas untuk operasi yang tidak didukung.
 - [ ] Uji penggunaan terminal Linux bersamaan dengan proses menjalankan aplikasi Android.
 
 **Target hasil:** pengalaman Android dan Linux yang terpadu tanpa melanggar batasan normal aplikasi Android.
+
+**Status:** kode selesai dan build berhasil; belum diuji di perangkat. Panduan uji: `docs/pengujian.md`.
 
 ### Tahap 6 — Kinerja, Kompatibilitas, dan Stabilitas
 
@@ -369,14 +371,14 @@ Nomor versi merupakan target perencanaan dan dapat berubah setelah proses implem
 ## 11. Status Proyek Saat Ini
 
 **Nama proyek:** Androlin  
-**Tahap:** Tahap 4 diimplementasikan, menunggu uji perangkat (31 Desember 2026)  
+**Tahap:** Tahap 4–5 diimplementasikan, menunggu uji perangkat (31 Desember 2026)  
 **Arsitektur:** Aplikasi/peluncur Android yang berfokus pada Linux  
 **Model hak akses:** Tanpa root  
 **Distribusi Linux:** Ubuntu 26.04 LTS (Resolute Raccoon)  
 **ABI native Android:** `arm64-v8a` dan `armeabi-v7a`  
 **Arsitektur rootfs Ubuntu:** `arm64` dan `armhf`, dikelola secara terpisah  
 **Runtime:** PRoot  
-**Prioritas berikutnya:** uji terminal di perangkat, sisa validasi Tahap 1–3, lalu Tahap 5  
+**Prioritas berikutnya:** jalankan `docs/pengujian.md` Tahap 0–5, lalu Tahap 6  
 **Fokus MVP:** Antarmuka Desktop + Inti Rust + Runtime Ubuntu 26.04 LTS + Terminal
 
 ---
