@@ -182,24 +182,24 @@ Androlin/
 
 ### Tahap 3 — Fondasi Runtime Linux
 
-- [ ] Tentukan strategi pemasangan dan pembaruan rootfs.
+- [x] Tentukan strategi pemasangan dan pembaruan rootfs.
 - [ ] Siapkan dua root filesystem Ubuntu 26.04 LTS yang terpisah: ARM64 (`arm64`) dan ARM32 hard-float (`armhf`).
 - [x] Verifikasi berkas hasil unduhan dan sumber paket (SHA-256 dari server resmi lewat HTTPS; tanda tangan GPG belum diperiksa).
 - [ ] Bangun dan validasi rootfs `arm64` secara terpisah.
 - [ ] Bangun dan validasi rootfs `armhf` secara terpisah.
 - [x] Uji apakah kernel perangkat dapat menjalankan lingkungan pengguna Linux ARM64 atau ARMHF yang dipilih. Jangan menyimpulkannya hanya dari ABI APK Android.
-- [ ] Pisahkan indeks paket, pustaka, dan konfigurasi runtime berdasarkan arsitektur.
+- [x] Pisahkan indeks paket, pustaka, dan konfigurasi runtime berdasarkan arsitektur.
 - [x] Simpan rootfs di penyimpanan privat aplikasi.
-- [ ] Implementasikan proses penyiapan awal saat aplikasi pertama kali dijalankan.
+- [x] Implementasikan proses penyiapan awal saat aplikasi pertama kali dijalankan.
 - [x] Integrasikan PRoot dan validasi kompatibilitas Android yang diperlukan.
 - [x] Implementasikan fungsi untuk memulai, menghentikan, dan memeriksa status runtime.
 - [x] Jalankan proses shell dasar.
 - [x] Tangani log runtime dan kegagalan saat memulai.
-- [ ] Dokumentasikan kebutuhan penyimpanan, izin, dan sumber daya.
+- [x] Dokumentasikan kebutuhan penyimpanan, izin, dan sumber daya.
 
 **Target hasil:** lingkungan pengguna Ubuntu 26.04 LTS ARM64 dan ARMHF masing-masing dapat dijalankan tanpa root pada perangkat uji yang kompatibel.
 
-**Status:** berlangsung. Rootfs, PRoot, dan perintah Bash sekali jalan terbukti berjalan di satu perangkat fisik (31 Desember 2026). Arsitektur lain, pembaruan rootfs, penyiapan awal, dan dokumentasi kebutuhan belum selesai.
+**Status:** berlangsung. Rootfs, PRoot, dan perintah Bash sekali jalan terbukti berjalan di satu perangkat fisik (31 Desember 2026). Penyiapan awal, pasang ulang, dan `docs/runtime.md` sudah dibuat (belum diuji di perangkat). Validasi terpisah `arm64` dan `armhf` belum selesai.
 
 ### Tahap 4 — Pengelolaan Terminal dan Proses
 
