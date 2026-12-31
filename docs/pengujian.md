@@ -19,6 +19,9 @@ Catatan: kunci debug dari GitHub Actions berbeda tiap build. Jika pemasangan dit
 | 0.3 | Lihat layar utama | Tertulis "Inti Rust" beserta arsitektur | |
 | 0.4 | ⚙ → baris ABI | ABI dan dukungan 32-bit tampil; catat di atas | |
 
+### Dipindahkan dari roadmap
+- [ ] Periksa ketersediaan ABI 32-bit pada setiap perangkat Android target dan catat perangkat yang tidak mendukung aplikasi 32-bit.
+
 ## Tahap 1 — Antarmuka desktop
 | No | Langkah | Hasil yang diharapkan | Hasil |
 |---|---|---|---|
@@ -28,6 +31,9 @@ Catatan: kunci debug dari GitHub Actions berbeda tiap build. Jika pemasangan dit
 | 1.4 | ⚙ → Pilih wallpaper, lalu Wallpaper bawaan | Latar berganti, lalu kembali | |
 | 1.5 | ⚙ → Jadikan peluncur utama | Tombol Home membuka Androlin | |
 | 1.6 | Putar layar di setiap panel | Tidak crash, tidak tertutup bilah sistem | |
+
+### Dipindahkan dari roadmap
+- [ ] Tangani rotasi layar, berbagai resolusi, dan area aman sistem.
 
 ## Tahap 2 — Inti Rust
 | No | Langkah | Hasil yang diharapkan | Hasil |
@@ -48,6 +54,11 @@ Catatan: kunci debug dari GitHub Actions berbeda tiap build. Jika pemasangan dit
 | 3.7 | Hapus Ubuntu, lalu pasang lagi | Terhapus, lalu terpasang bersih | |
 | 3.8 | Ulangi 3.2–3.4 pada perangkat `armhf` | Sama seperti di `arm64` | |
 
+### Dipindahkan dari roadmap
+- [ ] Siapkan dua root filesystem Ubuntu 26.04 LTS yang terpisah: ARM64 (`arm64`) dan ARM32 hard-float (`armhf`).
+- [ ] Bangun dan validasi rootfs `arm64` secara terpisah.
+- [ ] Bangun dan validasi rootfs `armhf` secara terpisah.
+
 ## Tahap 4 — Terminal
 | No | Langkah | Hasil yang diharapkan | Hasil |
 |---|---|---|---|
@@ -62,6 +73,9 @@ Catatan: kunci debug dari GitHub Actions berbeda tiap build. Jika pemasangan dit
 | 4.9 | Tutup sesi | Sesi hilang dari daftar | |
 | 4.10 | Pindah aplikasi 5 menit, kembali | Sesi masih ada (catat bila mati) | |
 
+### Dipindahkan dari roadmap
+- [ ] Implementasikan sesi terminal berbasis PTY menggunakan pustaka yang telah diuji pada Android.
+
 ## Tahap 5 — Integrasi Android dan Linux
 | No | Langkah | Hasil yang diharapkan | Hasil |
 |---|---|---|---|
@@ -74,6 +88,9 @@ Catatan: kunci debug dari GitHub Actions berbeda tiap build. Jika pemasangan dit
 | 5.7 | Ubah huruf terminal, buka terminal | Ukuran huruf berubah | |
 | 5.8 | Jalankan `sleep 60` di terminal, buka aplikasi Android, kembali | Sesi masih berjalan | |
 
+### Dipindahkan dari roadmap
+- [ ] Uji penggunaan terminal Linux bersamaan dengan proses menjalankan aplikasi Android.
+
 ## Tahap 6 — Kinerja dan stabilitas (belum dikerjakan)
 | No | Yang diukur | Catatan | Hasil |
 |---|---|---|---|
@@ -82,6 +99,13 @@ Catatan: kunci debug dari GitHub Actions berbeda tiap build. Jika pemasangan dit
 | 6.3 | Baterai setelah 30 menit | Persen | |
 | 6.4 | Memori rendah (buka banyak aplikasi) | Aplikasi pulih tanpa data rusak | |
 | 6.5 | Perangkat dari produsen dan versi Android lain | Daftar perangkat | |
+
+### Dipindahkan dari roadmap
+- [ ] Ukur waktu mulai pertama dan waktu mulai berikutnya.
+- [ ] Ukur penggunaan memori saat tidak aktif dan saat digunakan.
+- [ ] Ukur dampak penggunaan CPU dan baterai.
+- [ ] Uji kondisi memori rendah dan pemulihan runtime.
+- [ ] Uji berbagai versi Android dan perangkat dari beberapa produsen.
 
 ## Tahap 7 — GUI Linux (belum dikerjakan)
 - [ ] Satu aplikasi GUI tampil.
@@ -94,7 +118,18 @@ Catatan: kunci debug dari GitHub Actions berbeda tiap build. Jika pemasangan dit
 - [ ] Papan ketik dan tetikus eksternal.
 
 ## Penerimaan MVP
-- [ ] Semua uji Tahap 0–5 lolos.
-- [ ] Teruji pada `arm64` dan `armhf`.
-- [ ] Uji siklus hidup, stabilitas, dan keamanan Tahap 6 lolos.
-- [ ] Petunjuk pembangunan dan pemasangan lengkap.
+MVP selesai jika semua butir ini terbukti.
+
+- [x] Androlin dapat dipasang dan dijalankan pada perangkat Android tanpa root yang didukung.
+- [ ] Pustaka native Android dibangun untuk `arm64-v8a` dan `armeabi-v7a`, disertai deteksi kemampuan runtime/perangkat.
+- [ ] Antarmuka desktop tampil dan menangani navigasi dasar.
+- [ ] Aplikasi Android yang terpasang dapat dijalankan melalui Android API yang didukung.
+- [ ] Kotlin dapat berkomunikasi secara andal dengan inti Rust.
+- [ ] Status inti dan pengaturan tersimpan dengan benar.
+- [ ] Rootfs Ubuntu 26.04 LTS ARM64 dapat disiapkan dan dijalankan melalui PRoot.
+- [ ] Rootfs Ubuntu 26.04 LTS ARMHF dapat disiapkan dan dijalankan melalui PRoot pada perangkat yang kompatibel.
+- [ ] Sesi terminal Bash berfungsi pada daftar perangkat yang didukung.
+- [ ] Runtime dapat dihentikan dan dijalankan kembali dengan aman.
+- [ ] Akses ke file yang dipilih pengguna berfungsi melalui SAF.
+- [ ] Pengujian penting untuk siklus hidup, stabilitas, dan keamanan berhasil dilewati.
+- [ ] Petunjuk pembangunan dan pemasangan telah didokumentasikan.

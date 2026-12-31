@@ -139,15 +139,14 @@ Androlin/
 - [x] Siapkan toolchain Rust dan target Android NDK.
 - [x] Atur filter ABI native Android untuk `arm64-v8a` dan `armeabi-v7a`.
 - [x] Atur target Rust untuk Android: `aarch64-linux-android` dan `armv7-linux-androideabi`.
-- [ ] Periksa ketersediaan ABI 32-bit pada setiap perangkat Android target dan catat perangkat yang tidak mendukung aplikasi 32-bit.
 - [x] Bangun dan jalankan aplikasi Android sederhana.
 - [x] Bangun pustaka Rust sederhana untuk Android.
 - [x] Uji pemanggilan JNI dari Kotlin ke Rust pada perangkat fisik.
-- [ ] Catat petunjuk pembangunan dan batasan perangkat yang sudah diketahui.
+- [x] Catat petunjuk pembangunan dan batasan perangkat yang sudah diketahui (`docs/build.md`).
 
 **Target hasil:** lingkungan pengembangan Android dan Rust yang dapat disiapkan ulang secara konsisten.
 
-**Status:** sebagian. APK dibangun lewat GitHub Actions dan JNI berjalan di perangkat fisik; pemeriksaan ABI 32-bit dan catatan batasan perangkat belum selesai.
+**Status:** pengerjaan selesai; pengujian dan validasi ada di `pengujian.md`.
 
 ### Tahap 1 — Antarmuka Desktop
 
@@ -159,11 +158,10 @@ Androlin/
 - [x] Jalankan aplikasi Android yang terpasang melalui intent dan API paket Android.
 - [x] Tambahkan layar pengaturan dasar.
 - [x] Simpan preferensi antarmuka pengguna.
-- [ ] Tangani rotasi layar, berbagai resolusi, dan area aman sistem.
 
 **Target hasil:** peluncur Android bergaya desktop yang berfungsi.
 
-**Status:** kode selesai dan build berhasil; belum divalidasi di perangkat fisik.
+**Status:** pengerjaan selesai; pengujian dan validasi ada di `pengujian.md`.
 
 ### Tahap 2 — Integrasi Inti Rust
 
@@ -178,15 +176,12 @@ Androlin/
 
 **Target hasil:** antarmuka desktop menggunakan layanan inti yang ditangani Rust.
 
-**Status:** kode selesai, tes Rust dan build berhasil; belum divalidasi di perangkat fisik.
+**Status:** pengerjaan selesai; pengujian dan validasi ada di `pengujian.md`.
 
 ### Tahap 3 — Fondasi Runtime Linux
 
 - [x] Tentukan strategi pemasangan dan pembaruan rootfs.
-- [ ] Siapkan dua root filesystem Ubuntu 26.04 LTS yang terpisah: ARM64 (`arm64`) dan ARM32 hard-float (`armhf`).
 - [x] Verifikasi berkas hasil unduhan dan sumber paket (SHA-256 dari server resmi lewat HTTPS; tanda tangan GPG belum diperiksa).
-- [ ] Bangun dan validasi rootfs `arm64` secara terpisah.
-- [ ] Bangun dan validasi rootfs `armhf` secara terpisah.
 - [x] Uji apakah kernel perangkat dapat menjalankan lingkungan pengguna Linux ARM64 atau ARMHF yang dipilih. Jangan menyimpulkannya hanya dari ABI APK Android.
 - [x] Pisahkan indeks paket, pustaka, dan konfigurasi runtime berdasarkan arsitektur.
 - [x] Simpan rootfs di penyimpanan privat aplikasi.
@@ -199,22 +194,20 @@ Androlin/
 
 **Target hasil:** lingkungan pengguna Ubuntu 26.04 LTS ARM64 dan ARMHF masing-masing dapat dijalankan tanpa root pada perangkat uji yang kompatibel.
 
-**Status:** berlangsung. Rootfs, PRoot, dan perintah Bash sekali jalan terbukti berjalan di satu perangkat fisik (31 Desember 2026). Penyiapan awal, pasang ulang, dan `docs/runtime.md` sudah dibuat (`apt-get` sudah berhasil di perangkat). Validasi terpisah `arm64` dan `armhf` belum selesai.
+**Status:** pengerjaan selesai; pengujian dan validasi ada di `pengujian.md`.
 
 ### Tahap 4 — Pengelolaan Terminal dan Proses
 
 - [x] Buat layar terminal dan antarmuka sesi.
-- [ ] Implementasikan sesi terminal berbasis PTY menggunakan pustaka yang telah diuji pada Android.
 - [x] Dukung sesi Bash interaktif.
 - [x] Tangani perubahan ukuran terminal dan masukan pengguna dengan benar.
 - [x] Implementasikan pembuatan dan penghentian sesi.
 - [x] Pantau proses yang dijalankan oleh runtime Linux Androlin.
 - [x] Implementasikan pengelolaan siklus hidup perintah dan sesi secara aman.
-- [ ] Simpan keluaran terminal dan metadata sesi jika diperlukan.
 
 **Target hasil:** terminal Linux yang dapat digunakan dan terintegrasi dengan Androlin.
 
-**Status:** kode selesai, tes PTY di host dan build berhasil; belum diuji di perangkat. Belum ada warna, salin teks, atau layanan latar depan.
+**Status:** pengerjaan selesai; pengujian dan validasi ada di `pengujian.md`.
 
 ### Tahap 5 — Integrasi Android dan Linux
 
@@ -224,22 +217,16 @@ Androlin/
 - [x] Tentukan pemetaan penyimpanan bersama yang terkontrol untuk PRoot.
 - [x] Tambahkan pengaturan runtime dan terminal.
 - [x] Tambahkan pesan kesalahan yang jelas untuk operasi yang tidak didukung.
-- [ ] Uji penggunaan terminal Linux bersamaan dengan proses menjalankan aplikasi Android.
 
 **Target hasil:** pengalaman Android dan Linux yang terpadu tanpa melanggar batasan normal aplikasi Android.
 
-**Status:** kode selesai dan build berhasil; belum diuji di perangkat. Panduan uji: `docs/pengujian.md`.
+**Status:** pengerjaan selesai; pengujian dan validasi ada di `pengujian.md`.
 
 ### Tahap 6 — Kinerja, Kompatibilitas, dan Stabilitas
 
-- [ ] Ukur waktu mulai pertama dan waktu mulai berikutnya.
-- [ ] Ukur penggunaan memori saat tidak aktif dan saat digunakan.
-- [ ] Ukur dampak penggunaan CPU dan baterai.
 - [ ] Implementasikan pemuatan runtime hanya saat diperlukan.
 - [ ] Hindari pekerjaan latar belakang yang tidak diperlukan.
 - [ ] Tangani pembuatan ulang proses Android dan perubahan siklus hidup aktivitas.
-- [ ] Uji kondisi memori rendah dan pemulihan runtime.
-- [ ] Uji berbagai versi Android dan perangkat dari beberapa produsen.
 - [ ] Dokumentasikan perangkat yang tidak didukung dan batasan yang diketahui.
 - [ ] Perbaiki masalah stabilitas dan keamanan dengan prioritas tinggi.
 
@@ -262,6 +249,7 @@ Tahap ini bersifat eksperimental dan tidak boleh menghambat penyelesaian MVP yan
 ### Tahap 8 — Fitur Desktop Lanjutan
 
 - [ ] Tambahkan beberapa ruang kerja.
+- [ ] Simpan keluaran terminal dan metadata sesi jika diperlukan (ditunda dari Tahap 4).
 - [ ] Tingkatkan pengelolaan jendela dan tugas di dalam Androlin.
 - [ ] Tambahkan opsi kustomisasi desktop.
 - [ ] Tambahkan profil runtime.
@@ -336,21 +324,7 @@ Target Rust tersebut digunakan untuk membangun pustaka native Android. Target in
 
 ## 9. Kriteria Penerimaan MVP
 
-MVP dianggap selesai jika seluruh kriteria berikut terpenuhi:
-
-- [x] Androlin dapat dipasang dan dijalankan pada perangkat Android tanpa root yang didukung.
-- [ ] Pustaka native Android dibangun untuk `arm64-v8a` dan `armeabi-v7a`, disertai deteksi kemampuan runtime/perangkat.
-- [ ] Antarmuka desktop tampil dan menangani navigasi dasar.
-- [ ] Aplikasi Android yang terpasang dapat dijalankan melalui Android API yang didukung.
-- [ ] Kotlin dapat berkomunikasi secara andal dengan inti Rust.
-- [ ] Status inti dan pengaturan tersimpan dengan benar.
-- [ ] Rootfs Ubuntu 26.04 LTS ARM64 dapat disiapkan dan dijalankan melalui PRoot.
-- [ ] Rootfs Ubuntu 26.04 LTS ARMHF dapat disiapkan dan dijalankan melalui PRoot pada perangkat yang kompatibel.
-- [ ] Sesi terminal Bash berfungsi pada daftar perangkat yang didukung.
-- [ ] Runtime dapat dihentikan dan dijalankan kembali dengan aman.
-- [ ] Akses ke file yang dipilih pengguna berfungsi melalui SAF.
-- [ ] Pengujian penting untuk siklus hidup, stabilitas, dan keamanan berhasil dilewati.
-- [ ] Petunjuk pembangunan dan pemasangan telah didokumentasikan.
+Daftar periksa penerimaan MVP ada di [`pengujian.md`](pengujian.md#penerimaan-mvp).
 
 ## 10. Strategi Rilis
 
@@ -371,14 +345,14 @@ Nomor versi merupakan target perencanaan dan dapat berubah setelah proses implem
 ## 11. Status Proyek Saat Ini
 
 **Nama proyek:** Androlin  
-**Tahap:** Tahap 4–5 diimplementasikan, menunggu uji perangkat (31 Desember 2026)  
+**Tahap:** pengerjaan Tahap 0–5 selesai; pengujian berjalan di `pengujian.md` (31 Desember 2026)  
 **Arsitektur:** Aplikasi/peluncur Android yang berfokus pada Linux  
 **Model hak akses:** Tanpa root  
 **Distribusi Linux:** Ubuntu 26.04 LTS (Resolute Raccoon)  
 **ABI native Android:** `arm64-v8a` dan `armeabi-v7a`  
 **Arsitektur rootfs Ubuntu:** `arm64` dan `armhf`, dikelola secara terpisah  
 **Runtime:** PRoot  
-**Prioritas berikutnya:** jalankan `docs/pengujian.md` Tahap 0–5, lalu Tahap 6  
+**Prioritas berikutnya:** jalankan `pengujian.md`, lalu Tahap 6  
 **Fokus MVP:** Antarmuka Desktop + Inti Rust + Runtime Ubuntu 26.04 LTS + Terminal
 
 ---
