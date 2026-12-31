@@ -1,3 +1,3 @@
 [workspace]
-members = ["android-bridge", "desktop-core", "ipc-protocol", "resource-monitor", "runtime-manager", "storage-engine"]
+members = ["android-bridge", "desktop-core", "ipc-protocol", "resource-monitor", "runtime-manager", "storage-engine", "terminal-core"]
 resolver = "2"

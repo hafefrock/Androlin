@@ -17,4 +17,16 @@ pub enum Request {
     },
     ShellStatus,
     ShellStop,
+    TermOpen {
+        native_dir: String,
+        rootfs: String,
+        tmp_dir: String,
+        rows: u16,
+        cols: u16,
+    },
+    TermList,
+    TermRead { id: u32, seen: u64, scroll: usize },
+    TermWrite { id: u32, data: String },
+    TermResize { id: u32, rows: u16, cols: u16 },
+    TermClose { id: u32 },
 }

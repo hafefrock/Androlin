@@ -36,7 +36,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
-private enum class Panel { NONE, DRAWER, SETTINGS }
+private enum class Panel { NONE, DRAWER, SETTINGS, TERMINAL }
 
 @Composable
 fun Desktop(core: CoreClient, coreInfo: String, resumeCount: Int) {
@@ -108,6 +108,7 @@ fun Desktop(core: CoreClient, coreInfo: String, resumeCount: Int) {
                         Modifier.padding(16.dp),
                         color = Color.White,
                     )
+                    Panel.TERMINAL -> TerminalPanel(core)
                     Panel.DRAWER -> Drawer(apps, pinned, open, togglePin)
                     Panel.SETTINGS -> SettingsPanel(
                         core = core,
@@ -122,6 +123,7 @@ fun Desktop(core: CoreClient, coreInfo: String, resumeCount: Int) {
                 pinned = apps.filter { it.key in pinned },
                 recent = state.recent.filter { it !in pinned }.mapNotNull { key -> apps.find { it.key == key } },
                 onDrawer = { panel = if (panel == Panel.DRAWER) Panel.NONE else Panel.DRAWER },
+                onTerminal = { panel = if (panel == Panel.TERMINAL) Panel.NONE else Panel.TERMINAL },
                 onSettings = { panel = if (panel == Panel.SETTINGS) Panel.NONE else Panel.SETTINGS },
                 onOpen = open,
             )
@@ -196,6 +198,10 @@ private fun SettingsPanel(core: CoreClient, coreInfo: String, resources: String,
                             TextButton({
                                 confirm = false
                                 core.shell("shell_stop")
+                                val ids = core.ask("term_list")?.optJSONArray("ids")
+                                for (i in 0 until (ids?.length() ?: 0)) {
+                                    core.ask("term_close") { put("id", ids!!.getInt(i)) }
+                                }
                                 RootfsInstaller.remove(context)
                             }) { Text("Hapus") }
                         },
@@ -216,6 +222,7 @@ private fun Taskbar(
     pinned: List<AppEntry>,
     recent: List<AppEntry>,
     onDrawer: () -> Unit,
+    onTerminal: () -> Unit,
     onSettings: () -> Unit,
     onOpen: (AppEntry) -> Unit,
 ) {
@@ -229,6 +236,7 @@ private fun Taskbar(
     Surface(color = Color(0xDD000000)) {
         Row(Modifier.fillMaxWidth().padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onDrawer) { Text("Aplikasi") }
+            TextButton(onTerminal) { Text(">_") }
             Row(
                 Modifier.weight(1f).horizontalScroll(rememberScrollState()),
                 verticalAlignment = Alignment.CenterVertically,

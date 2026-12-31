@@ -13,7 +13,8 @@ pub struct Config {
     pub tmp_dir: PathBuf,
 }
 
-pub fn command(config: &Config, script: &str) -> Command {
+/// `script` kosong berarti Bash interaktif.
+pub fn command(config: &Config, script: Option<&str>) -> Command {
     let lib = |name: &str| config.native_dir.join(name);
     let mut c = Command::new(lib("libproot.so"));
     c.env("LD_LIBRARY_PATH", &config.native_dir)
@@ -31,12 +32,12 @@ pub fn command(config: &Config, script: &str) -> Command {
             "-i",
             "HOME=/root",
             "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
-            "TERM=dumb",
             "LANG=C.UTF-8",
-            "/bin/bash",
-            "-lc",
-            script,
         ]);
+    match script {
+        Some(script) => c.args(["TERM=dumb", "/bin/bash", "-lc", script]),
+        None => c.args(["TERM=xterm-256color", "/bin/bash", "-l"]),
+    };
     c
 }
 

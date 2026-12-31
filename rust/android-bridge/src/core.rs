@@ -3,6 +3,7 @@ use ipc_protocol::Request;
 use runtime_manager::shell::{self, Config, Session};
 use serde_json::{json, Value};
 use storage_engine::Store;
+use terminal_core::{Terminal, Terminals};
 
 const STATE_KEY: &str = "desktop";
 
@@ -10,6 +11,7 @@ pub struct Core {
     store: Store,
     state: DesktopState,
     shell: Option<Session>,
+    terminals: Terminals,
 }
 
 impl Core {
@@ -22,7 +24,11 @@ impl Core {
             }),
             None => DesktopState::default(),
         };
-        Ok(Self { store, state, shell: None })
+        Ok(Self { store, state, shell: None, terminals: Terminals::default() })
+    }
+
+    fn terminal(&mut self, id: u32) -> Result<&mut Terminal, String> {
+        self.terminals.get(id).ok_or_else(|| "sesi tidak ditemukan".to_owned())
     }
 
     fn shell_status(&mut self) -> Value {
@@ -58,7 +64,7 @@ impl Core {
                     tmp_dir: tmp_dir.into(),
                 };
                 shell::prepare(&config).map_err(|e| e.to_string())?;
-                let session = Session::start(shell::command(&config, &script))
+                let session = Session::start(shell::command(&config, Some(&script)))
                     .map_err(|e| format!("PRoot gagal dijalankan: {e}"))?;
                 self.shell = Some(session);
                 return Ok(self.shell_status());
@@ -69,6 +75,45 @@ impl Core {
                     s.stop();
                 }
                 return Ok(self.shell_status());
+            }
+            Request::TermOpen { native_dir, rootfs, tmp_dir, rows, cols } => {
+                let config = Config {
+                    native_dir: native_dir.into(),
+                    rootfs: rootfs.into(),
+                    tmp_dir: tmp_dir.into(),
+                };
+                shell::prepare(&config).map_err(|e| e.to_string())?;
+                let id = self
+                    .terminals
+                    .open(shell::command(&config, None), rows, cols)
+                    .map_err(|e| format!("terminal gagal dibuka: {e}"))?;
+                return Ok(json!({ "ok": true, "id": id }));
+            }
+            Request::TermList => return Ok(json!({ "ok": true, "ids": self.terminals.ids() })),
+            Request::TermRead { id, seen, scroll } => {
+                let terminal = self.terminal(id)?;
+                let exit = terminal.exit_code();
+                if terminal.version() == seen {
+                    return Ok(json!({ "ok": true, "changed": false, "exit": exit }));
+                }
+                let s = terminal.snapshot(scroll);
+                return Ok(json!({
+                    "ok": true, "changed": true, "exit": exit, "version": s.version,
+                    "lines": s.lines, "cursor": s.cursor, "app_cursor": s.app_cursor,
+                    "scroll": s.scroll,
+                }));
+            }
+            Request::TermWrite { id, data } => {
+                self.terminal(id)?.write(data.as_bytes()).map_err(|e| e.to_string())?;
+                return Ok(json!({ "ok": true }));
+            }
+            Request::TermResize { id, rows, cols } => {
+                self.terminal(id)?.resize(rows, cols).map_err(|e| e.to_string())?;
+                return Ok(json!({ "ok": true }));
+            }
+            Request::TermClose { id } => {
+                self.terminals.close(id);
+                return Ok(json!({ "ok": true }));
             }
         }
         if next != self.state {

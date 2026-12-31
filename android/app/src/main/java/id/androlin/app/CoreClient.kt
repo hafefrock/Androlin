@@ -40,6 +40,11 @@ class CoreClient(context: Context) {
         return "Memori: ${usage.optLong("rss_kb") / 1024} MB, thread: ${usage.optLong("threads")}"
     }
 
+    fun ask(type: String, fill: JSONObject.() -> Unit = {}): JSONObject? {
+        val request = JSONObject().put("type", type).apply(fill)
+        return call { NativeBridge.request(request.toString()) }
+    }
+
     fun shell(type: String, fill: JSONObject.() -> Unit = {}): ShellStatus {
         val request = JSONObject().put("type", type).apply(fill)
         val shell = call { NativeBridge.request(request.toString()) }?.optJSONObject("shell")
