@@ -3,8 +3,10 @@ package id.androlin.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableIntStateOf
 
 class MainActivity : ComponentActivity() {
@@ -18,7 +20,10 @@ class MainActivity : ComponentActivity() {
             .getOrElse { "Gagal memuat inti Rust: ${it.message}" }
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
-                Desktop(core, info, resumeCount.intValue)
+                // Panel memakai latar gelap khusus, jadi warna teks bawaan harus ditetapkan di sini.
+                CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+                    Desktop(core, info, resumeCount.intValue)
+                }
             }
         }
     }
