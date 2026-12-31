@@ -30,7 +30,7 @@ Catatan: kunci debug dari GitHub Actions berbeda tiap build. Jika pemasangan dit
 | 1.3 | Tekan lama aplikasi | Tersemat di dock; tekan lama lagi melepasnya | |
 | 1.4 | ⚙ → Pilih wallpaper, lalu Wallpaper bawaan | Latar berganti, lalu kembali | |
 | 1.5 | ⚙ → Jadikan peluncur utama | Tombol Home membuka Androlin | |
-| 1.6 | Putar layar di setiap panel | Tidak crash, tidak tertutup bilah sistem | |
+| 1.6 | Putar layar di setiap panel | Tidak crash, tidak tertutup bilah sistem | 0.7.2: kiri, kanan, tegak lolos; terbalik tidak berputar (diperbaiki di 0.7.3, uji ulang) |
 
 ### Dipindahkan dari roadmap
 - [ ] Tangani rotasi layar, berbagai resolusi, dan area aman sistem.
