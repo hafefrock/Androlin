@@ -20,7 +20,7 @@ Catatan: kunci debug dari GitHub Actions berbeda tiap build. Jika pemasangan dit
 | 0.4 | ⚙ → baris ABI | ABI dan dukungan 32-bit tampil; catat di atas | Lolos (armeabi-v7a, 32-bit ada) |
 
 ### Dipindahkan dari roadmap
-- [ ] Periksa ketersediaan ABI 32-bit pada setiap perangkat Android target dan catat perangkat yang tidak mendukung aplikasi 32-bit.
+- [x] Periksa ketersediaan ABI 32-bit pada setiap perangkat Android target dan catat perangkat yang tidak mendukung aplikasi 32-bit.
 
 ## Tahap 1 — Antarmuka desktop
 | No | Langkah | Hasil yang diharapkan | Hasil |
@@ -33,7 +33,7 @@ Catatan: kunci debug dari GitHub Actions berbeda tiap build. Jika pemasangan dit
 | 1.6 | Putar layar di setiap panel | Tidak crash, tidak tertutup bilah sistem | Lolos (tegak, kiri, kanan; posisi terbalik dari 0.7.3 belum dikonfirmasi) |
 
 ### Dipindahkan dari roadmap
-- [ ] Tangani rotasi layar, berbagai resolusi, dan area aman sistem.
+- [x] Tangani rotasi layar, berbagai resolusi, dan area aman sistem.
 
 ## Tahap 2 — Inti Rust
 | No | Langkah | Hasil yang diharapkan | Hasil |
@@ -45,19 +45,19 @@ Catatan: kunci debug dari GitHub Actions berbeda tiap build. Jika pemasangan dit
 ## Tahap 3 — Runtime Linux
 | No | Langkah | Hasil yang diharapkan | Hasil |
 |---|---|---|---|
-| 3.1 | Buka pertama kali | Ditawari memasang Ubuntu | |
-| 3.2 | Pasang Ubuntu (Wi-Fi) | Progres unduh, lalu "terpasang" | |
-| 3.3 | Matikan internet, coba pasang | Pesan "Gagal: …", tidak crash | |
-| 3.4 | ⚙ → Perintah Ubuntu: `uname -a; head -n 3 /etc/os-release; whoami` | Ubuntu 26.04, `root`, kode 0 | |
-| 3.5 | `sleep 60`, lalu Hentikan | Perintah berhenti | |
-| 3.6 | `apt-get update && apt-get install -y nano` | Kode 0 | |
-| 3.7 | Hapus Ubuntu, lalu pasang lagi | Terhapus, lalu terpasang bersih | |
-| 3.8 | Ulangi 3.2–3.4 pada perangkat `armhf` | Sama seperti di `arm64` | |
+| 3.1 | Buka pertama kali | Ditawari memasang Ubuntu | Lolos (`armhf`) |
+| 3.2 | Pasang Ubuntu (Wi-Fi) | Progres unduh, lalu "terpasang" | Lolos (`armhf`) |
+| 3.3 | Matikan internet, coba pasang | Pesan "Gagal: …", tidak crash | Lolos (`armhf`) |
+| 3.4 | ⚙ → Perintah Ubuntu: `uname -a; head -n 3 /etc/os-release; whoami` | Ubuntu 26.04, `root`, kode 0 | Lolos (`armhf`) |
+| 3.5 | `sleep 60`, lalu Hentikan | Perintah berhenti | Lolos (`armhf`) |
+| 3.6 | `apt-get update && apt-get install -y nano` | Kode 0 | Lolos (`armhf`) |
+| 3.7 | Hapus Ubuntu, lalu pasang lagi | Terhapus, lalu terpasang bersih | Lolos (`armhf`) |
+| 3.8 | Ulangi 3.2–3.4 pada perangkat `armhf` | Sama seperti di `arm64` | Lolos (perangkat uji memang `armhf`; `arm64` belum diuji) |
 
 ### Dipindahkan dari roadmap
 - [ ] Siapkan dua root filesystem Ubuntu 26.04 LTS yang terpisah: ARM64 (`arm64`) dan ARM32 hard-float (`armhf`).
 - [ ] Bangun dan validasi rootfs `arm64` secara terpisah.
-- [ ] Bangun dan validasi rootfs `armhf` secara terpisah.
+- [x] Bangun dan validasi rootfs `armhf` secara terpisah.
 
 ## Tahap 4 — Terminal
 | No | Langkah | Hasil yang diharapkan | Hasil |
@@ -147,7 +147,7 @@ MVP selesai jika semua butir ini terbukti.
 - [ ] Kotlin dapat berkomunikasi secara andal dengan inti Rust.
 - [ ] Status inti dan pengaturan tersimpan dengan benar.
 - [ ] Rootfs Ubuntu 26.04 LTS ARM64 dapat disiapkan dan dijalankan melalui PRoot.
-- [ ] Rootfs Ubuntu 26.04 LTS ARMHF dapat disiapkan dan dijalankan melalui PRoot pada perangkat yang kompatibel.
+- [x] Rootfs Ubuntu 26.04 LTS ARMHF dapat disiapkan dan dijalankan melalui PRoot pada perangkat yang kompatibel.
 - [ ] Sesi terminal Bash berfungsi pada daftar perangkat yang didukung.
 - [ ] Runtime dapat dihentikan dan dijalankan kembali dengan aman.
 - [ ] Akses ke file yang dipilih pengguna berfungsi melalui SAF.
