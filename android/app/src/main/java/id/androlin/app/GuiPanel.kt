@@ -2,6 +2,7 @@ package id.androlin.app
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.view.ViewGroup
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -132,6 +133,11 @@ private fun VncView(modifier: Modifier, password: String) {
         modifier = modifier,
         factory = { context ->
             WebView(context).apply {
+                // Tanpa ukuran penuh, tinggi halaman bisa dianggap nol dan layar VNC tidak terlihat.
+                layoutParams = ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                )
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
                 settings.allowFileAccess = false

@@ -12,8 +12,8 @@ android {
         applicationId = "id.androlin.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 12
-        versionName = "0.7.3"
+        versionCode = 13
+        versionName = "0.7.4"
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
     buildFeatures { compose = true }

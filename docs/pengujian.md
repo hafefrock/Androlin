@@ -120,8 +120,8 @@ Catatan: kunci debug dari GitHub Actions berbeda tiap build. Jika pemasangan dit
 ## Tahap 7 — GUI Linux
 | No | Langkah | Hasil yang diharapkan | Hasil |
 |---|---|---|---|
-| 7.1 | ⚙ → Desktop Linux → Pasang paket GUI | Terminal menulis "Paket GUI terpasang." | |
-| 7.2 | Mulai GUI | Jendela xterm tampil | |
+| 7.1 | ⚙ → Desktop Linux → Pasang paket GUI | Terminal menulis "Paket GUI terpasang." | Lolos |
+| 7.2 | Mulai GUI | Jendela xterm tampil | 0.7.3: panel terbuka, xterm tidak terlihat; uji ulang di 0.7.4 |
 | 7.3 | Ketik lewat tombol papan ketik noVNC | Huruf muncul benar | |
 | 7.4 | Sentuh, geser, pakai tetikus bila ada | Penunjuk mengikuti | |
 | 7.5 | Putar layar, pindah aplikasi, kembali | Tersambung lagi | |
