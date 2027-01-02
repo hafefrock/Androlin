@@ -42,7 +42,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
-private enum class Panel { NONE, DRAWER, SETTINGS, TERMINAL, GUI }
+private enum class Panel { NONE, DRAWER, SETTINGS, TERMINAL, GUI, TASKS }
 
 /** Harus sama dengan `desktop_core::WORKSPACES`. */
 private const val WORKSPACES = 3
@@ -147,6 +147,17 @@ fun Desktop(core: CoreClient, coreInfo: String, resumeCount: Int) {
                         }
                         Panel.TERMINAL -> TerminalPanel(core)
                         Panel.GUI -> GuiPanel(core)
+                        Panel.TASKS -> TasksPanel(
+                            core = core,
+                            panels = state.panels,
+                            workspace = state.workspace,
+                            onWorkspace = { switchTo(it) },
+                            onTerminal = {
+                                TerminalSelection.requested = it
+                                show(Panel.TERMINAL)
+                            },
+                            onGui = { show(Panel.GUI) },
+                        )
                         Panel.DRAWER -> Drawer(apps, pinned, open, togglePin)
                         Panel.SETTINGS -> SettingsPanel(
                             core = core,
@@ -161,9 +172,10 @@ fun Desktop(core: CoreClient, coreInfo: String, resumeCount: Int) {
             }
             if (!(panel == Panel.GUI && guiFullscreen)) Taskbar(
                 pinned = apps.filter { it.key in pinned },
-                recent = state.recent.filter { it !in pinned }.mapNotNull { key -> apps.find { it.key == key } },
+                recent = state.recent.filter { Appearance.showRecent && it !in pinned }.mapNotNull { key -> apps.find { it.key == key } },
                 workspace = state.workspace,
                 onWorkspace = { switchTo((state.workspace + 1) % WORKSPACES) },
+                onTasks = { toggle(Panel.TASKS) },
                 onDrawer = { toggle(Panel.DRAWER) },
                 onTerminal = { toggle(Panel.TERMINAL) },
                 onSettings = { toggle(Panel.SETTINGS) },
@@ -188,7 +200,7 @@ private fun Drawer(
                 query, { query = it }, Modifier.fillMaxWidth(),
                 label = { Text("Cari aplikasi (tahan untuk sematkan)") }, singleLine = true,
             )
-            LazyVerticalGrid(GridCells.Adaptive(84.dp), Modifier.fillMaxSize()) {
+            LazyVerticalGrid(GridCells.Adaptive((Appearance.iconSize + 36).dp), Modifier.fillMaxSize()) {
                 items(apps.filter { it.label.contains(query, ignoreCase = true) }, key = { it.key }) { app ->
                     Column(
                         Modifier
@@ -208,7 +220,7 @@ private fun Drawer(
                             .padding(8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Image(app.icon, app.label, Modifier.size(48.dp))
+                        Image(app.icon, app.label, Modifier.size(Appearance.iconSize.dp))
                         Text(
                             (if (app.key in pinned) "• " else "") + app.label,
                             style = MaterialTheme.typography.labelSmall,
@@ -264,7 +276,9 @@ private fun SettingsPanel(onGui: () -> Unit, core: CoreClient, coreInfo: String,
                 }
             }
             OutlinedButton(onGui) { Text("Desktop Linux (eksperimen)") }
+            AppearanceSettings()
             FontSizeSetting()
+            ProfileSettings()
             SharedFilesCard()
             ProcessCard(core)
             Text("Versi ${context.packageManager.getPackageInfo(context.packageName, 0).versionName}")
@@ -282,6 +296,7 @@ private fun Taskbar(
     recent: List<AppEntry>,
     workspace: Int,
     onWorkspace: () -> Unit,
+    onTasks: () -> Unit,
     onDrawer: () -> Unit,
     onTerminal: () -> Unit,
     onSettings: () -> Unit,
@@ -296,20 +311,27 @@ private fun Taskbar(
         }
     }
     Surface(color = Color(0xDD000000), contentColor = Color.White) {
-        Row(Modifier.fillMaxWidth().padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onDrawer) { Text("Aplikasi") }
-            TextButton(onTerminal) { Text(">_") }
-            TextButton(onWorkspace) { Text("${workspace + 1}/$WORKSPACES") }
-            Row(
-                Modifier.weight(1f).horizontalScroll(rememberScrollState()),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                pinned.forEach { DockIcon(it, onOpen) }
-                if (recent.isNotEmpty()) Text("|", Modifier.padding(horizontal = 6.dp))
-                recent.forEach { DockIcon(it, onOpen) }
+        Column(Modifier.fillMaxWidth().padding(6.dp)) {
+            // Dock di barisnya sendiri agar ikon tidak terdesak di layar sempit.
+            if (pinned.isNotEmpty() || recent.isNotEmpty()) {
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    pinned.forEach { DockIcon(it, onOpen) }
+                    if (recent.isNotEmpty()) Text("|", Modifier.padding(horizontal = 6.dp))
+                    recent.forEach { DockIcon(it, onOpen) }
+                }
             }
-            Text(time, Modifier.clickable(onClick = onSettings).padding(8.dp))
-            TextButton(onSettings) { Text("⚙") }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onDrawer) { Text("Aplikasi") }
+                TextButton(onTerminal) { Text(">_") }
+                Text("${workspace + 1}/$WORKSPACES", Modifier.clickable(onClick = onWorkspace).padding(10.dp))
+                Text("▤", Modifier.clickable(onClick = onTasks).padding(10.dp))
+                Spacer(Modifier.weight(1f))
+                Text(time, Modifier.clickable(onClick = onSettings).padding(8.dp))
+                TextButton(onSettings) { Text("⚙") }
+            }
         }
     }
 }

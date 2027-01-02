@@ -40,6 +40,16 @@ private object GuiSession {
 /** Layar penuh hanya berlaku selama sesi GUI berjalan. */
 val guiFullscreen: Boolean get() = GuiSession.fullscreen && GuiSession.id != 0
 
+/** 0 berarti tidak ada sesi GUI. */
+val guiSessionId: Int get() = GuiSession.id
+
+fun stopGui(core: CoreClient) {
+    core.ask("term_close") { put("id", GuiSession.id) }
+    GuiSession.id = 0
+    GuiSession.ready = false
+    GuiSession.fullscreen = false
+}
+
 private fun newPassword(): String {
     val chars = "abcdefghjkmnpqrstuvwxyz23456789"
     val random = SecureRandom()
@@ -130,11 +140,7 @@ fun GuiPanel(core: CoreClient) {
             } else {
                 if (!GuiSession.fullscreen) {
                     Row {
-                        TextButton({
-                            core.ask("term_close") { put("id", GuiSession.id) }
-                            GuiSession.id = 0
-                            GuiSession.ready = false
-                        }) { Text("Hentikan GUI") }
+                        TextButton({ stopGui(core) }) { Text("Hentikan GUI") }
                         TextButton({ GuiSession.fullscreen = true }) { Text("Layar penuh") }
                     }
                 }

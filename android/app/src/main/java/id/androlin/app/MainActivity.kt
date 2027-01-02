@@ -9,6 +9,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.graphics.Color
 
 class MainActivity : ComponentActivity() {
     // Naik setiap aktivitas kembali aktif, supaya daftar aplikasi dimuat ulang.
@@ -19,8 +20,10 @@ class MainActivity : ComponentActivity() {
         val core = CoreClient(applicationContext)
         val info = runCatching { NativeBridge.coreInfo() }
             .getOrElse { "Gagal memuat inti Rust: ${it.message}" }
+        Appearance.load(applicationContext)
         setContent {
-            MaterialTheme(colorScheme = darkColorScheme()) {
+            val colors = darkColorScheme(primary = Appearance.accent, onPrimary = Color(0xFF101010))
+            MaterialTheme(colorScheme = colors) {
                 // Panel memakai latar gelap khusus, jadi warna teks bawaan harus ditetapkan di sini.
                 CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
                     Desktop(core, info, resumeCount.intValue)

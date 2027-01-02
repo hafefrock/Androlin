@@ -11,6 +11,7 @@ data class DesktopState(
     val wallpaper: String? = null,
     val workspace: Int = 0,
     val panel: String = "",
+    val panels: List<String> = emptyList(),
 )
 
 data class ShellStatus(val running: Boolean = false, val exit: Int? = null, val output: String = "")
@@ -69,6 +70,8 @@ class CoreClient(context: Context) {
             state = DesktopState(
                 workspace = workspace,
                 panel = it.getJSONArray("panels").optString(workspace),
+                // Inti hanya menyimpan daftar setelah panel pertama dibuka.
+                panels = List(3) { i -> it.getJSONArray("panels").optString(i) },
                 pinned = it.getJSONArray("pinned").strings(),
                 recent = it.getJSONArray("recent").strings(),
                 wallpaper = if (it.isNull("wallpaper")) null else it.getString("wallpaper"),

@@ -48,6 +48,11 @@ private data class View(
     val scroll: Int = 0,
 )
 
+/** Sesi yang diminta dibuka dari panel Tugas. */
+object TerminalSelection {
+    var requested: Int? = null
+}
+
 private const val ESC = "\u001b"
 private val SENTINEL = TextFieldValue("  ", TextRange(2))
 
@@ -90,7 +95,15 @@ fun TerminalPanel(core: CoreClient) {
         }
         error = if (reply == null) core.error else null
         sessions = sessionIds(core)
-        if (reply != null) current = reply.getInt("id")
+        if (reply != null) {
+            current = reply.getInt("id")
+            activeProfile(context)?.let { profile ->
+                core.ask("term_write") {
+                    put("id", current)
+                    put("data", profile.command + "\r")
+                }
+            }
+        }
     }
 
     fun send(data: String) {
@@ -110,6 +123,10 @@ fun TerminalPanel(core: CoreClient) {
 
     fun arrow(letter: Char) = send(ESC + (if (view.appCursor) "O" else "[") + letter)
 
+    LaunchedEffect(Unit) {
+        TerminalSelection.requested?.let { if (it in sessions) current = it }
+        TerminalSelection.requested = null
+    }
     LaunchedEffect(size.first > 0) {
         if (size.first > 0 && sessions.isEmpty()) open()
     }
