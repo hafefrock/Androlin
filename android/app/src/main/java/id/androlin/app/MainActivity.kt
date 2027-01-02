@@ -6,10 +6,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.ui.graphics.Color
 
 class MainActivity : ComponentActivity() {
     // Naik setiap aktivitas kembali aktif, supaya daftar aplikasi dimuat ulang.
@@ -22,8 +20,7 @@ class MainActivity : ComponentActivity() {
             .getOrElse { "Gagal memuat inti Rust: ${it.message}" }
         Appearance.load(applicationContext)
         setContent {
-            val colors = darkColorScheme(primary = Appearance.accent, onPrimary = Color(0xFF101010))
-            MaterialTheme(colorScheme = colors) {
+            AndrolinTheme {
                 // Panel memakai latar gelap khusus, jadi warna teks bawaan harus ditetapkan di sini.
                 CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
                     Desktop(core, info, resumeCount.intValue)

@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val ACCENTS = listOf(
+    "Terminal" to Color(0xFF8AE234),
     "Ungu" to Color(0xFFD0BCFF),
     "Biru" to Color(0xFF90CAF9),
     "Hijau" to Color(0xFFA5D6A7),

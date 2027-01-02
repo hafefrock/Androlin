@@ -7,11 +7,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 private val PANEL_NAMES = mapOf(
-    "DRAWER" to "Aplikasi",
+    "DRAWER" to "Menu Mulai",
+    "FILES" to "Berkas",
     "SETTINGS" to "Pengaturan",
     "TERMINAL" to "Terminal",
     "GUI" to "Desktop Linux",
@@ -35,7 +35,7 @@ fun TasksPanel(
 ) {
     var running by remember { mutableStateOf(sessions(core)) }
 
-    Surface(Modifier.fillMaxSize(), color = Color(0xEE111111), contentColor = Color.White) {
+    Surface(Modifier.fillMaxSize(), color = Term.Panel, contentColor = Term.Text) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Ruang kerja", style = MaterialTheme.typography.titleMedium)
             panels.forEachIndexed { index, panel ->

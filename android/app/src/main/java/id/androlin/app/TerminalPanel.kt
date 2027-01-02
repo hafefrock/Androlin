@@ -51,6 +51,8 @@ private data class View(
 /** Sesi yang diminta dibuka dari panel Tugas. */
 object TerminalSelection {
     var requested: Int? = null
+    /** Perintah dari menu Mulai, dijalankan di sesi baru. */
+    var command: String? = null
 }
 
 private const val ESC = "\u001b"
@@ -65,9 +67,10 @@ private fun sessionIds(core: CoreClient): List<Int> {
 fun TerminalPanel(core: CoreClient) {
     val context = LocalContext.current
     if (!RootfsInstaller.isInstalled(context)) {
-        Surface(Modifier.fillMaxSize(), color = Color.Black, contentColor = Color.White) {
+        Surface(Modifier.fillMaxSize(), color = Term.Background, contentColor = Term.Text) {
             Text("Pasang Ubuntu dulu lewat menu ⚙.", Modifier.padding(16.dp))
         }
+        TerminalSelection.command = null
         return
     }
 
@@ -128,7 +131,16 @@ fun TerminalPanel(core: CoreClient) {
         TerminalSelection.requested = null
     }
     LaunchedEffect(size.first > 0) {
-        if (size.first > 0 && sessions.isEmpty()) open()
+        if (size.first > 0) {
+            val command = TerminalSelection.command
+            TerminalSelection.command = null
+            if (command != null) {
+                open()
+                if (error == null) send(command + "\r")
+            } else if (sessions.isEmpty()) {
+                open()
+            }
+        }
     }
     LaunchedEffect(current, size) {
         if (current in sessions && size.first > 0) {
@@ -160,7 +172,7 @@ fun TerminalPanel(core: CoreClient) {
         }
     }
 
-    Surface(Modifier.fillMaxSize(), color = Color.Black, contentColor = Color.White) {
+    Surface(Modifier.fillMaxSize(), color = Term.Background, contentColor = Term.Text) {
         Column {
             Row(Modifier.horizontalScroll(rememberScrollState())) {
                 sessions.forEachIndexed { index, id ->
