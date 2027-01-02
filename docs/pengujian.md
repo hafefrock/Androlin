@@ -62,19 +62,19 @@ Catatan: kunci debug dari GitHub Actions berbeda tiap build. Jika pemasangan dit
 ## Tahap 4 — Terminal
 | No | Langkah | Hasil yang diharapkan | Hasil |
 |---|---|---|---|
-| 4.1 | `>_`, ketuk layar, `ls /`, Enter | Daftar folder tampil | |
-| 4.2 | Ketik lalu Backspace | Tidak ada huruf dobel atau tertinggal | |
-| 4.3 | `sleep 30`, lalu ^C | Kembali ke prompt | |
-| 4.4 | `nano tes.txt`, panah, Ctrl+O, Enter, Ctrl+X | Berkas tersimpan | |
-| 4.5 | `stty size`, putar layar, ulangi | Ukuran berubah mengikuti layar | |
-| 4.6 | `seq 200`, lalu Riwayat ▲ dan ▼ | Baris lama terlihat | |
-| 4.7 | + Baru sampai 4 sesi, coba yang ke-5 | Ada pesan batas sesi | |
-| 4.8 | Ketik `exit` | Muncul "Proses selesai, kode 0" | |
-| 4.9 | Tutup sesi | Sesi hilang dari daftar | |
-| 4.10 | Pindah aplikasi 5 menit, kembali | Sesi masih ada (catat bila mati) | |
+| 4.1 | `>_`, ketuk layar, `ls /`, Enter | Daftar folder tampil | Lolos |
+| 4.2 | Ketik lalu Backspace | Tidak ada huruf dobel atau tertinggal | Lolos |
+| 4.3 | `sleep 30`, lalu ^C | Kembali ke prompt | Lolos |
+| 4.4 | `nano tes.txt`, panah, Ctrl+O, Enter, Ctrl+X | Berkas tersimpan | Lolos |
+| 4.5 | `stty size`, putar layar, ulangi | Ukuran berubah mengikuti layar | Lolos |
+| 4.6 | `seq 200`, lalu Riwayat ▲ dan ▼ | Baris lama terlihat | Lolos |
+| 4.7 | + Baru sampai 4 sesi, coba yang ke-5 | Ada pesan batas sesi | Lolos |
+| 4.8 | Ketik `exit` | Muncul "Proses selesai, kode 0" | Lolos |
+| 4.9 | Tutup sesi | Sesi hilang dari daftar | Lolos |
+| 4.10 | Pindah aplikasi 5 menit, kembali | Sesi masih ada (catat bila mati) | Lolos |
 
 ### Dipindahkan dari roadmap
-- [ ] Implementasikan sesi terminal berbasis PTY menggunakan pustaka yang telah diuji pada Android.
+- [x] Implementasikan sesi terminal berbasis PTY menggunakan pustaka yang telah diuji pada Android.
 
 ## Tahap 5 — Integrasi Android dan Linux
 | No | Langkah | Hasil yang diharapkan | Hasil |
@@ -148,7 +148,7 @@ MVP selesai jika semua butir ini terbukti.
 - [ ] Status inti dan pengaturan tersimpan dengan benar.
 - [ ] Rootfs Ubuntu 26.04 LTS ARM64 dapat disiapkan dan dijalankan melalui PRoot.
 - [x] Rootfs Ubuntu 26.04 LTS ARMHF dapat disiapkan dan dijalankan melalui PRoot pada perangkat yang kompatibel.
-- [ ] Sesi terminal Bash berfungsi pada daftar perangkat yang didukung.
+- [x] Sesi terminal Bash berfungsi pada daftar perangkat yang didukung.
 - [ ] Runtime dapat dihentikan dan dijalankan kembali dengan aman.
 - [ ] Akses ke file yang dipilih pengguna berfungsi melalui SAF.
 - [ ] Pengujian penting untuk siklus hidup, stabilitas, dan keamanan berhasil dilewati.
