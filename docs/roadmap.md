@@ -249,16 +249,18 @@ Tahap ini bersifat eksperimental dan tidak boleh menghambat penyelesaian MVP yan
 
 ### Tahap 8 — Fitur Desktop Lanjutan
 
-- [ ] Tambahkan beberapa ruang kerja.
-- [ ] Simpan keluaran terminal dan metadata sesi jika diperlukan (ditunda dari Tahap 4).
+- [x] Tambahkan beberapa ruang kerja.
+- [x] Simpan keluaran terminal dan metadata sesi jika diperlukan (ditunda dari Tahap 4).
 - [ ] Tingkatkan pengelolaan jendela dan tugas di dalam Androlin.
 - [ ] Tambahkan opsi kustomisasi desktop.
 - [ ] Tambahkan profil runtime.
-- [ ] Tambahkan tampilan lanjutan untuk sumber daya dan proses.
-- [ ] Tingkatkan dukungan papan ketik dan tetikus.
+- [x] Tambahkan tampilan lanjutan untuk sumber daya dan proses.
+- [x] Tingkatkan dukungan papan ketik dan tetikus.
 - [ ] Teliti virtualisasi opsional hanya jika akses platform dan dukungan perangkat memungkinkan.
 
 **Target hasil:** lingkungan desktop Androlin dengan fitur yang lebih lengkap.
+
+**Status:** sebagian selesai (0.8.0); pengujian ada di `pengujian.md`.
 
 ### Referensi Konfigurasi ABI Android
 

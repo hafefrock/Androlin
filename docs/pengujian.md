@@ -134,10 +134,17 @@ Catatan: kunci debug dari GitHub Actions berbeda tiap build. Jika pemasangan dit
 - [ ] Nilai batasan kinerja dan kompatibilitas.
 - [ ] Dokumentasikan apakah purwarupa layak dijalankan pada Android tanpa root.
 
-## Tahap 8 — Desktop lanjutan (belum dikerjakan)
-- [ ] Beberapa ruang kerja dan pengelolaan jendela.
-- [ ] Kustomisasi, profil runtime, tampilan proses.
-- [ ] Papan ketik dan tetikus eksternal.
+## Tahap 8 — Desktop lanjutan
+| No | Langkah | Hasil yang diharapkan | Hasil |
+|---|---|---|---|
+| 8.1 | Buka terminal, tekan `1/3` di bilah tugas, buka laci aplikasi, lalu tekan sampai kembali ke 1 | Tiap ruang kerja membuka panelnya sendiri | |
+| 8.2 | Tutup Androlin dari daftar aplikasi terbaru, buka lagi | Ruang kerja dan panel terakhir kembali | |
+| 8.3 | Di terminal jalankan `seq 200`, tekan Simpan | Berkas `sesi-….txt` di folder bersama berisi 1 sampai 200 | |
+| 8.4 | ⚙ → Tampilkan proses (saat ada sesi terminal) | Daftar memuat aplikasi dan `bash` | |
+| 8.5 | Papan ketik fisik: Ctrl+Alt+1/2/3, T, A, S | Ruang kerja dan panel berganti | Lewati bila tidak ada |
+| 8.6 | Tetikus: roda di terminal, klik kanan ikon aplikasi | Riwayat tergulir; aplikasi tersemat | Lewati bila tidak ada |
+
+Belum dikerjakan: pengelolaan jendela/tugas, kustomisasi, profil runtime, riset virtualisasi.
 
 ## Penerimaan MVP
 MVP selesai jika semua butir ini terbukti.
