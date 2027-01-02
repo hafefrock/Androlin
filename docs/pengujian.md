@@ -143,8 +143,11 @@ Catatan: kunci debug dari GitHub Actions berbeda tiap build. Jika pemasangan dit
 | 8.4 | ⚙ → Tampilkan proses (saat ada sesi terminal) | Daftar memuat aplikasi dan `bash` | |
 | 8.5 | Papan ketik fisik: Ctrl+Alt+1/2/3, T, A, S | Ruang kerja dan panel berganti | Lewati bila tidak ada |
 | 8.6 | Tetikus: roda di terminal, klik kanan ikon aplikasi | Riwayat tergulir; aplikasi tersemat | Lewati bila tidak ada |
-
-Belum dikerjakan: pengelolaan jendela/tugas, kustomisasi, profil runtime, riset virtualisasi.
+| 8.7 | Buka dua sesi terminal, tekan `▤`, pilih salah satu, lalu tutup dari `▤` | Sesi yang dipilih terbuka; sesi yang ditutup hilang | |
+| 8.8 | Di `▤`, pilih ruang kerja lain; buka dan tutup GUI dari `▤` | Berpindah dengan benar | |
+| 8.9 | ⚙ → ganti warna aksen, ukuran ikon, dan aplikasi terbaru; tutup lalu buka Androlin | Berubah dan tetap tersimpan | |
+| 8.10 | ⚙ → tambah profil (nama `tes`, perintah `echo halo`), lalu sesi terminal baru | `halo` tampil otomatis | |
+| 8.11 | Sematkan beberapa aplikasi | Ikon dock tampil di baris atas bilah tugas | |
 
 ## Penerimaan MVP
 MVP selesai jika semua butir ini terbukti.

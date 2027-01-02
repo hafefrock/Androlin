@@ -251,16 +251,16 @@ Tahap ini bersifat eksperimental dan tidak boleh menghambat penyelesaian MVP yan
 
 - [x] Tambahkan beberapa ruang kerja.
 - [x] Simpan keluaran terminal dan metadata sesi jika diperlukan (ditunda dari Tahap 4).
-- [ ] Tingkatkan pengelolaan jendela dan tugas di dalam Androlin.
-- [ ] Tambahkan opsi kustomisasi desktop.
-- [ ] Tambahkan profil runtime.
+- [x] Tingkatkan pengelolaan jendela dan tugas di dalam Androlin.
+- [x] Tambahkan opsi kustomisasi desktop.
+- [x] Tambahkan profil runtime.
 - [x] Tambahkan tampilan lanjutan untuk sumber daya dan proses.
 - [x] Tingkatkan dukungan papan ketik dan tetikus.
-- [ ] Teliti virtualisasi opsional hanya jika akses platform dan dukungan perangkat memungkinkan.
+- [x] Teliti virtualisasi opsional hanya jika akses platform dan dukungan perangkat memungkinkan.
 
 **Target hasil:** lingkungan desktop Androlin dengan fitur yang lebih lengkap.
 
-**Status:** sebagian selesai (0.8.0); pengujian ada di `pengujian.md`.
+**Status:** pengerjaan selesai (0.8.1); riset di `virtualisasi.md`, pengujian di `pengujian.md`.
 
 ### Referensi Konfigurasi ABI Android
 
@@ -348,14 +348,14 @@ Nomor versi merupakan target perencanaan dan dapat berubah setelah proses implem
 ## 11. Status Proyek Saat Ini
 
 **Nama proyek:** Androlin  
-**Tahap:** pengerjaan Tahap 0–7 selesai; pengujian berjalan di `pengujian.md` (1 Januari 2027)  
+**Tahap:** pengerjaan Tahap 0–8 selesai; pengujian berjalan di `pengujian.md` (2 Januari 2027)  
 **Arsitektur:** Aplikasi/peluncur Android yang berfokus pada Linux  
 **Model hak akses:** Tanpa root  
 **Distribusi Linux:** Ubuntu 26.04 LTS (Resolute Raccoon)  
 **ABI native Android:** `arm64-v8a` dan `armeabi-v7a`  
 **Arsitektur rootfs Ubuntu:** `arm64` dan `armhf`, dikelola secara terpisah  
 **Runtime:** PRoot  
-**Prioritas berikutnya:** jalankan `pengujian.md` dan perbaiki temuannya, lalu Tahap 8  
+**Prioritas berikutnya:** selesaikan `pengujian.md` dan perbaiki temuannya  
 **Fokus MVP:** Antarmuka Desktop + Inti Rust + Runtime Ubuntu 26.04 LTS + Terminal
 
 ---
