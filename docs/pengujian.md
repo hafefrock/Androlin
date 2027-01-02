@@ -94,28 +94,28 @@ Catatan: kunci debug dari GitHub Actions berbeda tiap build. Jika pemasangan dit
 ## Tahap 6 — Kinerja dan stabilitas
 | No | Yang diukur | Catatan | Hasil |
 |---|---|---|---|
-| 6.1 | Waktu mulai pertama dan berikutnya | Detik | |
-| 6.2 | Memori saat diam dan saat terminal dipakai | MB | |
-| 6.3 | Baterai setelah 30 menit | Persen | |
-| 6.4 | Memori rendah (buka banyak aplikasi) | Aplikasi pulih tanpa data rusak | |
-| 6.5 | Perangkat dari produsen dan versi Android lain | Daftar perangkat | |
+| 6.1 | Waktu mulai pertama dan berikutnya | Detik | Menunggu angka |
+| 6.2 | Memori saat diam dan saat terminal dipakai | MB | Menunggu angka |
+| 6.3 | Baterai setelah 30 menit | Persen | Menunggu angka |
+| 6.4 | Memori rendah (buka banyak aplikasi) | Aplikasi pulih tanpa data rusak | Lolos |
+| 6.5 | Perangkat dari produsen dan versi Android lain | Daftar perangkat | Lewati (butuh perangkat lain) |
 
 ### Dipindahkan dari roadmap
 - [ ] Ukur waktu mulai pertama dan waktu mulai berikutnya.
 - [ ] Ukur penggunaan memori saat tidak aktif dan saat digunakan.
 - [ ] Ukur dampak penggunaan CPU dan baterai.
-- [ ] Uji kondisi memori rendah dan pemulihan runtime.
+- [x] Uji kondisi memori rendah dan pemulihan runtime.
 - [ ] Uji berbagai versi Android dan perangkat dari beberapa produsen.
 
 ### Perbaikan yang perlu dicek
 | No | Langkah | Hasil yang diharapkan | Hasil |
 |---|---|---|---|
-| 6.6 | `stty raw; sleep 20`, lalu tempel teks panjang | Aplikasi tetap responsif; `reset` atau tutup sesi setelahnya | |
-| 6.7 | `yes`, pindah aplikasi 1 menit, kembali, lalu ^C | Tampilan lanjut, proses berhenti | |
-| 6.8 | Kembali ke layar utama berkali-kali | Daftar aplikasi cepat muncul, ikon benar | |
-| 6.9 | Perbarui satu aplikasi Android | Ikon dan nama ikut diperbarui | |
-| 6.10 | `apt-get update` dan `ping`/`curl` setelah pembaruan | DNS tetap berfungsi | |
-| 6.11 | Aktifkan "Jangan simpan aktivitas", pindah aplikasi, kembali | Tidak crash, data tetap ada | |
+| 6.6 | `stty raw; sleep 20`, lalu tempel teks panjang | Aplikasi tetap responsif; `reset` atau tutup sesi setelahnya | Lolos |
+| 6.7 | `yes`, pindah aplikasi 1 menit, kembali, lalu ^C | Tampilan lanjut, proses berhenti | Lolos |
+| 6.8 | Kembali ke layar utama berkali-kali | Daftar aplikasi cepat muncul, ikon benar | Lolos |
+| 6.9 | Perbarui satu aplikasi Android | Ikon dan nama ikut diperbarui | Lolos |
+| 6.10 | `apt-get update` dan `ping`/`curl` setelah pembaruan | DNS tetap berfungsi | Lolos |
+| 6.11 | Aktifkan "Jangan simpan aktivitas", pindah aplikasi, kembali | Tidak crash, data tetap ada | Lolos |
 
 ## Tahap 7 — GUI Linux
 | No | Langkah | Hasil yang diharapkan | Hasil |
