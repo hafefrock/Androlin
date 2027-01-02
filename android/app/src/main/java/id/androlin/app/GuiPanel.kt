@@ -1,30 +1,44 @@
 package id.androlin.app
 
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.content.Context
 import android.view.ViewGroup
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import java.io.File
 import java.security.SecureRandom
 import kotlinx.coroutines.delay
 
 private const val ORIGIN = "http://127.0.0.1:6087/"
+private const val HIDE_NOVNC_FULLSCREEN =
+    "var s=document.createElement('style');" +
+        "s.textContent='#noVNC_fullscreen_button{display:none!important}';" +
+        "document.head.appendChild(s);"
 
 /** Disimpan di luar komposisi agar bertahan saat berpindah panel. */
 private object GuiSession {
     var id by mutableIntStateOf(0)
     var password = ""
     var ready by mutableStateOf(false)
+    var fullscreen by mutableStateOf(false)
 }
+
+/** Layar penuh hanya berlaku selama sesi GUI berjalan. */
+val guiFullscreen: Boolean get() = GuiSession.fullscreen && GuiSession.id != 0
 
 private fun newPassword(): String {
     val chars = "abcdefghjkmnpqrstuvwxyz23456789"
@@ -69,7 +83,12 @@ fun GuiPanel(core: CoreClient) {
     if (GuiSession.id != 0 && !alive(core, GuiSession.id)) {
         GuiSession.id = 0
         GuiSession.ready = false
+        GuiSession.fullscreen = false
     }
+
+    // Tombol kembali keluar dari layar penuh.
+    BackHandler(enabled = guiFullscreen) { GuiSession.fullscreen = false }
+    HideSystemBars(guiFullscreen)
 
     WhileVisible(GuiSession.id) {
         while (GuiSession.id != 0 && !GuiSession.ready) {
@@ -109,12 +128,15 @@ fun GuiPanel(core: CoreClient) {
                     message?.let { Text(it) }
                 }
             } else {
-                Row {
-                    TextButton({
-                        core.ask("term_close") { put("id", GuiSession.id) }
-                        GuiSession.id = 0
-                        GuiSession.ready = false
-                    }) { Text("Hentikan GUI") }
+                if (!GuiSession.fullscreen) {
+                    Row {
+                        TextButton({
+                            core.ask("term_close") { put("id", GuiSession.id) }
+                            GuiSession.id = 0
+                            GuiSession.ready = false
+                        }) { Text("Hentikan GUI") }
+                        TextButton({ GuiSession.fullscreen = true }) { Text("Layar penuh") }
+                    }
                 }
                 if (GuiSession.ready) {
                     VncView(Modifier.weight(1f).fillMaxWidth(), GuiSession.password)
@@ -123,6 +145,20 @@ fun GuiPanel(core: CoreClient) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun HideSystemBars(hide: Boolean) {
+    val view = LocalView.current
+    DisposableEffect(hide) {
+        val window = (view.context as? Activity)?.window
+        val bars = window?.let { WindowCompat.getInsetsController(it, view) }
+        if (hide) {
+            bars?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            bars?.hide(WindowInsetsCompat.Type.systemBars())
+        }
+        onDispose { if (hide) bars?.show(WindowInsetsCompat.Type.systemBars()) }
     }
 }
 
@@ -146,8 +182,13 @@ private fun VncView(modifier: Modifier, password: String) {
                     // Hanya halaman noVNC lokal yang boleh dibuka.
                     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) =
                         !request.url.toString().startsWith(ORIGIN)
+
+                    // Tombol layar penuh noVNC tidak didukung WebView; diganti tombol aplikasi.
+                    override fun onPageFinished(view: WebView, url: String) {
+                        view.evaluateJavascript(HIDE_NOVNC_FULLSCREEN, null)
+                    }
                 }
-                loadUrl("${ORIGIN}vnc.html?autoconnect=1&resize=scale&password=$password")
+                loadUrl("${ORIGIN}vnc.html?autoconnect=1&resize=remote&password=$password")
             }
         },
         onRelease = { it.destroy() },

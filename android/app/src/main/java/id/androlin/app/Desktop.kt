@@ -120,7 +120,7 @@ fun Desktop(core: CoreClient, coreInfo: String, resumeCount: Int) {
                     )
                 }
             }
-            Taskbar(
+            if (!(panel == Panel.GUI && guiFullscreen)) Taskbar(
                 pinned = apps.filter { it.key in pinned },
                 recent = state.recent.filter { it !in pinned }.mapNotNull { key -> apps.find { it.key == key } },
                 onDrawer = { panel = if (panel == Panel.DRAWER) Panel.NONE else Panel.DRAWER },

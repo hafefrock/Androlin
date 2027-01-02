@@ -121,11 +121,13 @@ Catatan: kunci debug dari GitHub Actions berbeda tiap build. Jika pemasangan dit
 | No | Langkah | Hasil yang diharapkan | Hasil |
 |---|---|---|---|
 | 7.1 | ⚙ → Desktop Linux → Pasang paket GUI | Terminal menulis "Paket GUI terpasang." | Lolos |
-| 7.2 | Mulai GUI | Jendela xterm tampil | 0.7.3: panel terbuka, xterm tidak terlihat; uji ulang di 0.7.4 |
-| 7.3 | Ketik lewat tombol papan ketik noVNC | Huruf muncul benar | |
-| 7.4 | Sentuh, geser, pakai tetikus bila ada | Penunjuk mengikuti | |
-| 7.5 | Putar layar, pindah aplikasi, kembali | Tersambung lagi | |
-| 7.6 | Hentikan GUI, lalu Mulai lagi | Berhasil tanpa galat port | |
+| 7.2 | Mulai GUI | Jendela xterm tampil | Lolos (0.7.4); jendela terlalu kecil, diperbaiki di 0.7.5 |
+| 7.3 | Ketik lewat tombol papan ketik noVNC | Huruf muncul benar | Lolos |
+| 7.4 | Sentuh, geser, pakai tetikus bila ada | Penunjuk mengikuti | Lolos |
+| 7.5 | Putar layar, pindah aplikasi, kembali | Tersambung lagi | Lolos |
+| 7.6 | Hentikan GUI, lalu Mulai lagi | Berhasil tanpa galat port | Lolos |
+| 7.7 | Pasang paket GUI lagi, lalu Mulai GUI | Jendela xterm memenuhi layar | 0.7.4: kotak kecil; uji di 0.7.5 |
+| 7.8 | Tekan Layar penuh, lalu tombol kembali | Bilah tersembunyi lalu muncul lagi, tanpa galat | 0.7.4: layar penuh noVNC galat; uji di 0.7.5 |
 
 ### Dipindahkan dari roadmap
 - [ ] Evaluasi penanganan papan ketik, penunjuk, sentuhan, dan perubahan ukuran.

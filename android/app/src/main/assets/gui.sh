@@ -2,7 +2,7 @@
 # Purwarupa GUI: Xtigervnc + xterm + noVNC, hanya di 127.0.0.1.
 # Pemakaian: gui.sh pasang | gui.sh mulai <sandi 8 karakter>
 set -e
-PAKET="tigervnc-standalone-server tigervnc-tools novnc websockify xterm"
+PAKET="tigervnc-standalone-server tigervnc-tools novnc websockify xterm xfonts-base matchbox-window-manager"
 
 case "$1" in
 pasang)
@@ -27,7 +27,15 @@ mulai)
     trap 'exit 0' INT TERM HUP
     sleep 2
     kill -0 $x 2>/dev/null || { cat "$dir/x.log"; exit 1; }
-    DISPLAY=:7 xterm -geometry 80x24+20+20 &
+    export DISPLAY=:7
+    # Pengelola jendela membuat setiap jendela memenuhi layar, termasuk saat ukurannya berubah.
+    if command -v matchbox-window-manager >/dev/null; then
+        matchbox-window-manager -use_titlebar no >"$dir/wm.log" 2>&1 &
+        sleep 1
+    else
+        echo "Agar jendela memenuhi layar, tekan 'Pasang paket GUI' sekali lagi."
+    fi
+    xterm -fn 9x15 -geometry 80x24+0+0 &
     echo "GUI siap. Tekan ^C untuk berhenti."
     websockify --web /usr/share/novnc 127.0.0.1:6087 127.0.0.1:5907
     ;;

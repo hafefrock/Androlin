@@ -22,8 +22,12 @@ Skrip `assets/gui.sh` dijalankan di sesi terminal biasa, jadi log terlihat di `>
 - Sandi terlihat di layar sesi terminalnya.
 
 ## Sudah diuji
-Rantai Xtigervnc + noVNC + xterm, termasuk ketikan, diuji pada Ubuntu 24.04 x86_64 dengan Chromium.
-**Belum diuji** pada Ubuntu 26.04 ARM di bawah PRoot atau di WebView Android.
+- Perangkat 32-bit (armhf), versi 0.7.4: tampil, ketikan, sentuhan, putar layar, berhenti dan mulai lagi lolos.
+- Ukuran layar versi 0.7.5 baru diuji pada Ubuntu 24.04 x86_64 dengan Chromium, belum di HP.
+- arm64 belum diuji.
 
 ## Kelayakan
-Kesimpulan sementara: layak dicoba tanpa root. Keputusan akhir menunggu uji perangkat di `pengujian.md`.
+Kesimpulan sementara: layak dijalankan tanpa root. Kinerja belum diukur.
+
+## Ukuran layar (0.7.5)
+noVNC memakai `resize=remote`, jadi layar Linux mengikuti ukuran area di HP. `matchbox-window-manager` membuat jendela memenuhi layar. Layar penuh diatur oleh aplikasi; tombol bawaan noVNC disembunyikan.
