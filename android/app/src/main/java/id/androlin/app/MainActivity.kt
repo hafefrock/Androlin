@@ -1,6 +1,7 @@
 package id.androlin.app
 
 import android.os.Bundle
+import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.material3.LocalContentColor
@@ -26,6 +27,13 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val shortcut = event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0 &&
+            event.isCtrlPressed && event.isAltPressed
+        if (shortcut && Shortcuts.handler?.invoke(event.keyCode) == true) return true
+        return super.dispatchKeyEvent(event)
     }
 
     override fun onResume() {

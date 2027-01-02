@@ -9,6 +9,8 @@ data class DesktopState(
     val pinned: List<String> = emptyList(),
     val recent: List<String> = emptyList(),
     val wallpaper: String? = null,
+    val workspace: Int = 0,
+    val panel: String = "",
 )
 
 data class ShellStatus(val running: Boolean = false, val exit: Int? = null, val output: String = "")
@@ -33,6 +35,10 @@ class CoreClient(context: Context) {
     fun recordLaunch(key: String) = send("record_launch") { put("key", key) }
 
     fun setWallpaper(uri: String?) = send("set_wallpaper") { put("uri", uri ?: JSONObject.NULL) }
+
+    fun setWorkspace(index: Int) = send("set_workspace") { put("index", index) }
+
+    fun setPanel(panel: String) = send("set_panel") { put("panel", panel) }
 
     fun resources(): String {
         val usage = call { NativeBridge.request(JSONObject().put("type", "resources").toString()) }
@@ -59,7 +65,10 @@ class CoreClient(context: Context) {
     private fun send(type: String, fill: JSONObject.() -> Unit = {}): DesktopState {
         val request = JSONObject().put("type", type).apply(fill)
         call { NativeBridge.request(request.toString()) }?.optJSONObject("state")?.let {
+            val workspace = it.getInt("workspace")
             state = DesktopState(
+                workspace = workspace,
+                panel = it.getJSONArray("panels").optString(workspace),
                 pinned = it.getJSONArray("pinned").strings(),
                 recent = it.getJSONArray("recent").strings(),
                 wallpaper = if (it.isNull("wallpaper")) null else it.getString("wallpaper"),

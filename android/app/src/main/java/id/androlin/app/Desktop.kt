@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Build
 import android.provider.Settings
 import android.text.format.DateFormat
+import android.view.KeyEvent
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -23,9 +24,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.isSecondaryPressed
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
@@ -38,11 +44,42 @@ import kotlinx.coroutines.withContext
 
 private enum class Panel { NONE, DRAWER, SETTINGS, TERMINAL, GUI }
 
+/** Harus sama dengan `desktop_core::WORKSPACES`. */
+private const val WORKSPACES = 3
+
+/** Pintasan Ctrl+Alt+tombol dari papan ketik fisik, diteruskan oleh MainActivity. */
+object Shortcuts {
+    var handler: ((Int) -> Boolean)? = null
+}
+
 @Composable
 fun Desktop(core: CoreClient, coreInfo: String, resumeCount: Int) {
     val context = LocalContext.current
-    var panel by rememberSaveable { mutableStateOf(Panel.NONE) }
     var state by remember { mutableStateOf(core.state) }
+    // Panel terbuka diingat per ruang kerja oleh inti Rust.
+    fun panelOf(name: String) = Panel.values().find { it.name == name } ?: Panel.NONE
+    val panel = panelOf(state.panel)
+    fun show(next: Panel) {
+        state = core.setPanel(next.name)
+    }
+    fun toggle(target: Panel) = show(if (panelOf(state.panel) == target) Panel.NONE else target)
+    fun switchTo(index: Int) {
+        state = core.setWorkspace(index)
+    }
+    val workspaces = rememberSaveableStateHolder()
+
+    DisposableEffect(Unit) {
+        Shortcuts.handler = { key ->
+            when (key) {
+                KeyEvent.KEYCODE_1, KeyEvent.KEYCODE_2, KeyEvent.KEYCODE_3 -> switchTo(key - KeyEvent.KEYCODE_1)
+                KeyEvent.KEYCODE_T -> toggle(Panel.TERMINAL)
+                KeyEvent.KEYCODE_A -> toggle(Panel.DRAWER)
+                KeyEvent.KEYCODE_S -> toggle(Panel.SETTINGS)
+                else -> null
+            } != null
+        }
+        onDispose { Shortcuts.handler = null }
+    }
     val pinned = state.pinned.toSet()
 
     val apps by produceState(emptyList<AppEntry>(), resumeCount) {
@@ -61,7 +98,7 @@ fun Desktop(core: CoreClient, coreInfo: String, resumeCount: Int) {
     val open: (AppEntry) -> Unit = { app ->
         if (launchApp(context, app)) {
             state = core.recordLaunch(app.key)
-            panel = Panel.NONE
+            show(Panel.NONE)
         }
     }
     val togglePin: (AppEntry) -> Unit = { app ->
@@ -85,7 +122,7 @@ fun Desktop(core: CoreClient, coreInfo: String, resumeCount: Int) {
             confirmButton = {
                 TextButton({
                     done()
-                    panel = Panel.SETTINGS
+                    show(Panel.SETTINGS)
                     RootfsInstaller.install(context)
                 }) { Text("Pasang") }
             },
@@ -94,7 +131,7 @@ fun Desktop(core: CoreClient, coreInfo: String, resumeCount: Int) {
     }
 
     // Sebagai peluncur, tombol kembali hanya menutup panel.
-    BackHandler { panel = Panel.NONE }
+    BackHandler { show(Panel.NONE) }
 
     Box(Modifier.fillMaxSize().background(Color(0xFF101828))) {
         wallpaper?.let {
@@ -102,30 +139,34 @@ fun Desktop(core: CoreClient, coreInfo: String, resumeCount: Int) {
         }
         Column(Modifier.fillMaxSize().safeDrawingPadding()) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
-                when (panel) {
-                    Panel.NONE -> Column(Modifier.padding(16.dp)) {
-                        Text(listOfNotNull("Androlin", coreInfo, core.error).joinToString("\n"), color = Color.White)
-                        Text(runtimeStatus(context, core), color = Color.White)
+                workspaces.SaveableStateProvider(state.workspace) {
+                    when (panel) {
+                        Panel.NONE -> Column(Modifier.padding(16.dp)) {
+                            Text(listOfNotNull("Androlin", coreInfo, core.error).joinToString("\n"), color = Color.White)
+                            Text(runtimeStatus(context, core), color = Color.White)
+                        }
+                        Panel.TERMINAL -> TerminalPanel(core)
+                        Panel.GUI -> GuiPanel(core)
+                        Panel.DRAWER -> Drawer(apps, pinned, open, togglePin)
+                        Panel.SETTINGS -> SettingsPanel(
+                            core = core,
+                            onGui = { show(Panel.GUI) },
+                            coreInfo = coreInfo,
+                            resources = core.resources(),
+                            onPickWallpaper = { picker.launch(arrayOf("image/*")) },
+                            onResetWallpaper = { state = core.setWallpaper(null) },
+                        )
                     }
-                    Panel.TERMINAL -> TerminalPanel(core)
-                    Panel.GUI -> GuiPanel(core)
-                    Panel.DRAWER -> Drawer(apps, pinned, open, togglePin)
-                    Panel.SETTINGS -> SettingsPanel(
-                        core = core,
-                        onGui = { panel = Panel.GUI },
-                        coreInfo = coreInfo,
-                        resources = core.resources(),
-                        onPickWallpaper = { picker.launch(arrayOf("image/*")) },
-                        onResetWallpaper = { state = core.setWallpaper(null) },
-                    )
                 }
             }
             if (!(panel == Panel.GUI && guiFullscreen)) Taskbar(
                 pinned = apps.filter { it.key in pinned },
                 recent = state.recent.filter { it !in pinned }.mapNotNull { key -> apps.find { it.key == key } },
-                onDrawer = { panel = if (panel == Panel.DRAWER) Panel.NONE else Panel.DRAWER },
-                onTerminal = { panel = if (panel == Panel.TERMINAL) Panel.NONE else Panel.TERMINAL },
-                onSettings = { panel = if (panel == Panel.SETTINGS) Panel.NONE else Panel.SETTINGS },
+                workspace = state.workspace,
+                onWorkspace = { switchTo((state.workspace + 1) % WORKSPACES) },
+                onDrawer = { toggle(Panel.DRAWER) },
+                onTerminal = { toggle(Panel.TERMINAL) },
+                onSettings = { toggle(Panel.SETTINGS) },
                 onOpen = open,
             )
         }
@@ -151,6 +192,18 @@ private fun Drawer(
                 items(apps.filter { it.label.contains(query, ignoreCase = true) }, key = { it.key }) { app ->
                     Column(
                         Modifier
+                            // Klik kanan tetikus sama dengan tekan lama.
+                            .pointerInput(app.key) {
+                                awaitPointerEventScope {
+                                    while (true) {
+                                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                                        if (event.type == PointerEventType.Press && event.buttons.isSecondaryPressed) {
+                                            onTogglePin(app)
+                                            event.changes.forEach { it.consume() }
+                                        }
+                                    }
+                                }
+                            }
                             .combinedClickable(onClick = { onOpen(app) }, onLongClick = { onTogglePin(app) })
                             .padding(8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -213,6 +266,7 @@ private fun SettingsPanel(onGui: () -> Unit, core: CoreClient, coreInfo: String,
             OutlinedButton(onGui) { Text("Desktop Linux (eksperimen)") }
             FontSizeSetting()
             SharedFilesCard()
+            ProcessCard(core)
             Text("Versi ${context.packageManager.getPackageInfo(context.packageName, 0).versionName}")
             Text(coreInfo)
             Text(resources)
@@ -226,6 +280,8 @@ private fun SettingsPanel(onGui: () -> Unit, core: CoreClient, coreInfo: String,
 private fun Taskbar(
     pinned: List<AppEntry>,
     recent: List<AppEntry>,
+    workspace: Int,
+    onWorkspace: () -> Unit,
     onDrawer: () -> Unit,
     onTerminal: () -> Unit,
     onSettings: () -> Unit,
@@ -243,6 +299,7 @@ private fun Taskbar(
         Row(Modifier.fillMaxWidth().padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onDrawer) { Text("Aplikasi") }
             TextButton(onTerminal) { Text(">_") }
+            TextButton(onWorkspace) { Text("${workspace + 1}/$WORKSPACES") }
             Row(
                 Modifier.weight(1f).horizontalScroll(rememberScrollState()),
                 verticalAlignment = Alignment.CenterVertically,

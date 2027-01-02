@@ -1,5 +1,6 @@
 package id.androlin.app
 
+import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -15,6 +16,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.*
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -30,6 +33,9 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import kotlinx.coroutines.delay
 import org.json.JSONArray
 import org.json.JSONObject
@@ -69,6 +75,7 @@ fun TerminalPanel(core: CoreClient) {
     var ctrl by remember { mutableStateOf(false) }
     var field by remember { mutableStateOf(SENTINEL) }
     var error by remember { mutableStateOf<String?>(null) }
+    var notice by remember { mutableStateOf<String?>(null) }
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
 
@@ -153,8 +160,16 @@ fun TerminalPanel(core: CoreClient) {
                     },
                     enabled = current in sessions,
                 ) { Text("Tutup") }
+                TextButton(
+                    {
+                        val text = core.ask("term_text") { put("id", current) }?.getString("text")
+                        notice = if (text != null) saveOutput(context, text) else core.error
+                    },
+                    enabled = current in sessions,
+                ) { Text("Simpan") }
             }
             error?.let { Text(it, color = Color.Red) }
+            notice?.let { Text(it, Modifier.clickable { notice = null }, color = Color.Green) }
             exit?.let { Text("Proses selesai, kode $it", color = Color.Yellow) }
 
             val style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = terminalFontSize(context).sp, color = Color(0xFFDDDDDD))
@@ -165,6 +180,18 @@ fun TerminalPanel(core: CoreClient) {
                 Modifier.weight(1f).fillMaxWidth().clickable {
                     focus.requestFocus()
                     keyboard?.show()
+                }.pointerInput(Unit) {
+                    // Roda tetikus menggulir riwayat.
+                    awaitPointerEventScope {
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            if (event.type != PointerEventType.Scroll) continue
+                            val delta = event.changes.firstOrNull()?.scrollDelta?.y ?: 0f
+                            val from = if (view.lines.isEmpty()) scroll else view.scroll
+                            if (delta < 0) scroll = from + 3
+                            if (delta > 0) scroll = (from - 3).coerceAtLeast(0)
+                        }
+                    }
                 },
             ) {
                 val rows = constraints.maxHeight / cell.height
@@ -235,6 +262,15 @@ fun TerminalPanel(core: CoreClient) {
         }
     }
 }
+
+/** Nama berkas baru setiap kali; tidak menimpa atau mengikuti tautan yang sudah ada. */
+private fun saveOutput(context: Context, text: String): String = runCatching {
+    val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
+    val file = File(sharedDir(context), "sesi-$stamp.txt")
+    check(file.createNewFile()) { "berkas sudah ada, coba lagi" }
+    file.writeText(text)
+    "Disimpan di folder bersama: ${file.name}"
+}.getOrElse { "Gagal menyimpan: ${it.message}" }
 
 private fun JSONObject.toView(): View {
     val lines = getJSONArray("lines")
