@@ -79,17 +79,17 @@ Catatan: kunci debug dari GitHub Actions berbeda tiap build. Jika pemasangan dit
 ## Tahap 5 — Integrasi Android dan Linux
 | No | Langkah | Hasil yang diharapkan | Hasil |
 |---|---|---|---|
-| 5.1 | Lihat layar utama setelah membuka terminal | Status Ubuntu dan jumlah sesi benar | |
-| 5.2 | ⚙ → Impor berkas, lalu `ls /root/shared` | Berkas terlihat | |
-| 5.3 | `echo halo > /root/shared/a.txt`, Segarkan, Simpan ke… | Isi berkas tersimpan benar | |
-| 5.4 | Bagikan `a.txt` | Aplikasi lain menerima berkas | |
-| 5.5 | `ln -s /etc/hostname /root/shared/tautan`, Segarkan | `tautan` tidak muncul di daftar | |
-| 5.6 | Impor berkas bernama sama dua kali | Salinan kedua diberi awalan angka | |
-| 5.7 | Ubah huruf terminal, buka terminal | Ukuran huruf berubah | |
-| 5.8 | Jalankan `sleep 60` di terminal, buka aplikasi Android, kembali | Sesi masih berjalan | |
+| 5.1 | Lihat layar utama setelah membuka terminal | Status Ubuntu dan jumlah sesi benar | Lolos |
+| 5.2 | ⚙ → Impor berkas, lalu `ls /root/shared` | Berkas terlihat | Lolos |
+| 5.3 | `echo halo > /root/shared/a.txt`, Segarkan, Simpan ke… | Isi berkas tersimpan benar | Lolos |
+| 5.4 | Bagikan `a.txt` | Aplikasi lain menerima berkas | Lolos |
+| 5.5 | `ln -s /etc/hostname /root/shared/tautan`, Segarkan | `tautan` tidak muncul di daftar | Lolos |
+| 5.6 | Impor berkas bernama sama dua kali | Salinan kedua diberi awalan angka | Lolos |
+| 5.7 | Ubah huruf terminal, buka terminal | Ukuran huruf berubah | Lolos |
+| 5.8 | Jalankan `sleep 60` di terminal, buka aplikasi Android, kembali | Sesi masih berjalan | Lolos |
 
 ### Dipindahkan dari roadmap
-- [ ] Uji penggunaan terminal Linux bersamaan dengan proses menjalankan aplikasi Android.
+- [x] Uji penggunaan terminal Linux bersamaan dengan proses menjalankan aplikasi Android.
 
 ## Tahap 6 — Kinerja dan stabilitas
 | No | Yang diukur | Catatan | Hasil |
@@ -150,6 +150,6 @@ MVP selesai jika semua butir ini terbukti.
 - [x] Rootfs Ubuntu 26.04 LTS ARMHF dapat disiapkan dan dijalankan melalui PRoot pada perangkat yang kompatibel.
 - [x] Sesi terminal Bash berfungsi pada daftar perangkat yang didukung.
 - [ ] Runtime dapat dihentikan dan dijalankan kembali dengan aman.
-- [ ] Akses ke file yang dipilih pengguna berfungsi melalui SAF.
+- [x] Akses ke file yang dipilih pengguna berfungsi melalui SAF.
 - [ ] Pengujian penting untuk siklus hidup, stabilitas, dan keamanan berhasil dilewati.
 - [ ] Petunjuk pembangunan dan pemasangan telah didokumentasikan.
