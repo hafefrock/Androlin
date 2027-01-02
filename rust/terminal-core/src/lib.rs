@@ -156,6 +156,35 @@ impl Terminal {
         Snapshot { version, lines, cursor, app_cursor, scroll }
     }
 
+    /// Seluruh riwayat dan layar aktif sebagai teks.
+    pub fn text(&self) -> String {
+        let mut s = lock(&self.screen);
+        let screen = s.parser.screen_mut();
+        let (rows, cols) = screen.size();
+        let rows = usize::from(rows);
+        screen.set_scrollback(usize::MAX);
+        let mut offset = screen.scrollback();
+        let mut lines: Vec<String> = Vec::new();
+        loop {
+            screen.set_scrollback(offset);
+            lines.extend(screen.rows(0, cols));
+            if offset == 0 {
+                break;
+            }
+            if offset < rows {
+                screen.set_scrollback(0);
+                lines.extend(screen.rows(0, cols).skip(rows - offset));
+                break;
+            }
+            offset -= rows;
+        }
+        screen.set_scrollback(0);
+        let mut text = lines.iter().map(|l| l.trim_end()).collect::<Vec<_>>().join("\n");
+        text.truncate(text.trim_end().len());
+        text.push('\n');
+        text
+    }
+
     pub fn version(&self) -> u64 {
         lock(&self.screen).version
     }
@@ -260,6 +289,16 @@ mod tests {
         let s = t.snapshot(9999);
         assert!(s.scroll > 10);
         assert_eq!(s.lines[0], "baris0");
+    }
+
+    #[test]
+    fn teks_memuat_seluruh_riwayat_tanpa_ganda() {
+        for total in [3, 9, 20, 95, 100] {
+            let mut t = sh(&format!("i=0; while [ $i -lt {total} ]; do echo b$i; i=$((i+1)); done; printf tamat"));
+            shows(&mut t, "tamat");
+            let expected: String = (0..total).map(|i| format!("b{i}\n")).collect::<String>() + "tamat\n";
+            assert_eq!(t.text(), expected);
+        }
     }
 
     #[test]

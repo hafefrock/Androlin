@@ -9,6 +9,10 @@ pub enum Request {
     RecordLaunch { key: String },
     SetWallpaper { uri: Option<String> },
     Resources,
+    Processes,
+    SetWorkspace { index: usize },
+    SetPanel { panel: String },
+    TermText { id: u32 },
     ShellStart {
         script: String,
         native_dir: String,

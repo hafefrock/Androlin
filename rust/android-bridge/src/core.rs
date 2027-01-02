@@ -54,6 +54,16 @@ impl Core {
                 let usage = resource_monitor::current().map_err(|e| e.to_string())?;
                 return Ok(json!({ "ok": true, "resources": usage }));
             }
+            Request::Processes => {
+                let list = resource_monitor::processes().map_err(|e| e.to_string())?;
+                return Ok(json!({ "ok": true, "processes": list }));
+            }
+            Request::SetWorkspace { index } => next.set_workspace(index),
+            Request::SetPanel { panel } => next.set_panel(&panel),
+            Request::TermText { id } => {
+                let text = self.terminal(id)?.text();
+                return Ok(json!({ "ok": true, "text": text }));
+            }
             Request::ShellStart { script, native_dir, rootfs, tmp_dir, shared_dir } => {
                 if self.shell.as_mut().is_some_and(|s| s.exit_code().is_none()) {
                     return Err("masih ada perintah yang berjalan".into());
