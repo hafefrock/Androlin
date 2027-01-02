@@ -149,6 +149,18 @@ Catatan: kunci debug dari GitHub Actions berbeda tiap build. Jika pemasangan dit
 | 8.10 | ⚙ → tambah profil (nama `tes`, perintah `echo halo`), lalu sesi terminal baru | `halo` tampil otomatis | |
 | 8.11 | Sematkan beberapa aplikasi | Ikon dock tampil di baris atas bilah tugas | |
 
+## Tampilan baru (0.9.0)
+| No | Langkah | Hasil yang diharapkan | Hasil |
+|---|---|---|---|
+| T.1 | Buka Androlin | Bilah atas, jendela beranda, bilah tugas di tengah bawah | |
+| T.2 | Ketuk 1, 2, 3 di bilah atas | Ruang kerja berganti | |
+| T.3 | Tombol Mulai, tahan ikon aplikasi | Aplikasi tersemat dan muncul di beranda | |
+| T.4 | Di menu Mulai ketik `uname -a`, tekan "Jalankan di terminal" | Sesi baru menjalankan perintah | |
+| T.5 | Buka sesi terminal, kembali ke beranda | Jendela `~ : bash` menampilkan baris terakhir | |
+| T.6 | Ketuk tiap tombol bilah tugas dan tiap jendela beranda | Panel yang sesuai terbuka | |
+
+Mulai 0.9.0, dock lama diganti: sematan ada di beranda dan menu Mulai, angka ruang kerja di bilah atas, setelan di menu Mulai atau bilah atas.
+
 ## Penerimaan MVP
 MVP selesai jika semua butir ini terbukti.
 
